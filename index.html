@@ -1,946 +1,1395 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="robots" content="noindex,nofollow">
-  <title>SHADOW VOTER INFORMATION — ভোটার তথ্য অনুসন্ধান ২০২৭</title>
-  <script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root{
-      --mid:#051411;--h1:#041310;--h2:#06372e;--h3:#0a4f44;--h4:#07221d;
-      --em:#065f46;--em-d:#064e3b;--em-b:#059669;--em-g:#10b981;--em-m:#34d399;--em-s:#6ee7b7;--em-p:#a7f3d0;--em-t:#ecfdf5;--bd:#dbe5df;
-      --teal:#0d9488;--teal-d:#0f766e;--teal-s:#99f6e4;--teal-t:#f0fdfa;--teal-x:#115e59;
-      --gold:#d97706;--gold-b:#f59e0b;--gold-l:#fbbf24;--gold-s:#fde68a;--gold-p:#fef3c7;--gold-t:#fffbeb;--gold-d:#92400e;
-      --sl:#0f172a;--sl-m:#1e293b;--sl-s:#334155;--sl-b:#cbd5e1;--sl-x:#64748b;
-      --red:#dc2626;--red-d:#b91c1c;--red-s:#fca5a5;--red-b:#fecaca;--red-t:#fff5f5;--red-bg:#fef2f2;
-      --bg:#f2f6f4;--alt:#f7faf9;--foot:#eaf1ed;--tx:#0f1f1c;--dim:#526661;--ph:#8fa39d;
-    }
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    body{background:var(--bg);color:var(--tx);font-family:"Hind Siliguri",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
-    @keyframes aurora{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-    @keyframes floatOrb{0%,100%{transform:translateY(0) scale(1);opacity:.32}50%{transform:translateY(-14px) scale(1.08);opacity:.5}}
-    @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.7)}70%{opacity:.55;box-shadow:0 0 0 7px rgba(16,185,129,0)}}
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>Shadow Voter Information — ২০২৭ প্রো</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#061a14;
+    --card:#ffffff;
+    --surface:#f4f8f6;
+    --alt:#f8fbfa;
+    --em:#065f46;
+    --em-dark:#064e3b;
+    --em-bright:#10b981;
+    --em-soft:#a7f3d0;
+    --em-tint:#ecfdf5;
+    --em-border:#d1fae5;
+    --gold:#f59e0b;
+    --gold-dark:#b45309;
+    --gold-tint:#fffbeb;
+    --gold-border:#fde68a;
+    --teal:#0f766e;
+    --teal-tint:#f0fdfa;
+    --teal-soft:#99f6e4;
+    --danger:#b91c1c;
+    --danger-bg:#fef2f2;
+    --text:#0f172a;
+    --muted:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Hind Siliguri',system-ui,-apple-system,sans-serif;
+    background:#eef4f1;
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:28px;
+  }
+  /* Top Bar */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    height:56px;padding:0 12px;
+    background:linear-gradient(90deg,#041d16,#073d2f,#052a20);
+    color:#fff;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 4px 16px rgba(0,0,0,.25);
+  }
+  .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .tb-btn{
+    width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.08);color:#fff;font-size:18px;
+    display:grid;place-items:center;cursor:pointer;position:relative;flex-shrink:0;
+  }
+  .tb-title{font-weight:700;font-size:15px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-badge{
+    background:rgba(16,185,129,.22);border:1px solid rgba(245,158,11,.55);
+    color:#fde68a;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  }
+  .err-dot{
+    position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;
+    border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;
+    display:none;align-items:center;justify-content:center;border:1.5px solid #041d16;
+  }
+  .err-dot.show{display:flex}
 
-    /* Top Bar */
-    .topbar{background:var(--mid);position:sticky;top:0;z-index:120;border-bottom:1px solid rgba(16,185,129,.25)}
-    .topbar-in{max-width:600px;margin:0 auto;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .tb-l{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
-    .tb-btn{width:42px;height:42px;border:0;border-radius:12px;background:transparent;color:var(--em-p);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;flex-shrink:0}
-    .tb-btn:active{background:rgba(16,185,129,.16)}
-    .tb-title{font-size:14px;font-weight:700;color:#f0fdf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
-    .tb-r{display:flex;align-items:center;gap:4px;flex-shrink:0}
-    .pro-pill{background:linear-gradient(90deg,var(--em-g),var(--gold-b));color:#052e16;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
-    .err-badge{position:absolute;top:5px;right:4px;min-width:17px;height:17px;border-radius:999px;background:var(--red);border:1.5px solid var(--mid);color:#fff;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 3px}
-    .err-badge.show{display:flex}
+  /* Hero */
+  .hero{
+    background:radial-gradient(circle at 80% 18%,rgba(16,185,129,.35),transparent 45%),
+               radial-gradient(circle at 12% 80%,rgba(245,158,11,.24),transparent 40%),
+               linear-gradient(155deg,#042018 0%,#063f30 58%,#085641 100%);
+    color:#fff;padding:18px 16px 40px;position:relative;overflow:hidden;
+  }
+  .hero-wrap{max-width:620px;margin:0 auto}
+  .hero-kicker{font-size:12px;color:#a7f3d0;font-weight:600;margin-bottom:4px}
+  .hero h1{font-size:22px;font-weight:700;line-height:1.25}
+  .clock-card{
+    margin-top:12px;padding:10px 14px;border-radius:14px;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .clock-time{font-size:22px;font-weight:700;color:#fef3c7;line-height:1.1}
+  .clock-sec{font-size:13px;color:#6ee7b7;font-weight:700}
+  .clock-meta{text-align:right;font-size:11.5px;color:#d1fae5;line-height:1.35}
 
-    /* Animated Aurora Hero */
-    .hero{background:linear-gradient(130deg,var(--h1),var(--h2),var(--h3),var(--h4));background-size:220% 220%;animation:aurora 13s ease infinite;position:relative;overflow:hidden;color:#fff}
-    .hero-dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(52,211,153,.14) 1.2px,transparent 1.2px);background-size:20px 20px}
-    .orb{position:absolute;border-radius:50%;filter:blur(34px);pointer-events:none;animation:floatOrb 6s ease-in-out infinite}
-    .orb1{width:190px;height:190px;background:var(--em-g);top:-55px;right:-40px}
-    .orb2{width:170px;height:170px;background:var(--gold-b);bottom:-50px;left:-35px;animation-delay:2.2s}
-    .hero-in{max-width:600px;margin:0 auto;padding:14px 14px 44px;position:relative;z-index:2;text-align:center}
-    .hero-top{position:relative;display:flex;align-items:center;justify-content:center;min-height:48px}
-    .hero-menu{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:14px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.38);color:var(--em-p);font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-    .hero-menu .nb{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:999px;background:var(--gold-b);border:1.5px solid var(--h2);color:var(--mid);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
-    .brand-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(5,20,17,.6);border:1px solid rgba(251,191,36,.38);border-radius:999px;padding:5px 13px 5px 6px}
-    .shield-box{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--em-g),var(--em-b));display:flex;align-items:center;justify-content:center;font-size:13px}
-    .brand-pill span{color:var(--gold-p);font-size:12px;font-weight:700}
-    .hero h2{font-size:21px;font-weight:700;margin-top:12px;line-height:1.25}
-    .hero h2 .g{color:var(--gold-s)}
-    .hero-sub{font-size:12.5px;color:var(--em-p);margin-top:4px;font-weight:500}
-    .clock-card{max-width:440px;margin:14px auto 0;background:rgba(4,22,18,.74);border:1px solid rgba(52,211,153,.34);border-radius:16px;padding:10px 12px}
-    .clk-row1{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px}
-    .live-dot{width:9px;height:9px;border-radius:50%;background:var(--em-g);animation:pulse 1.5s infinite}
-    .clk-time{font-size:22px;font-weight:700;color:#fff;letter-spacing:1px;line-height:1}
-    .clk-sec{background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.3);color:var(--gold-s);font-size:12px;font-weight:700;padding:1px 7px;border-radius:7px}
-    .clk-ap{color:var(--em-p);font-size:12px;font-weight:700}
-    .clk-ph{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#ecfdf5;font-size:11px;padding:2px 8px;border-radius:999px}
-    .clk-day{background:linear-gradient(90deg,var(--gold-l),var(--gold));color:var(--mid);font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px}
-    .clk-row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-size:11.5px;color:#d1fae5}
-    .clk-sep{color:var(--em-m)}
+  /* Container */
+  .wrap{max-width:620px;margin:-22px auto 0;padding:0 12px;position:relative;z-index:5}
+  .panel{
+    background:#fff;border-radius:20px;padding:14px;
+    border:1.5px solid var(--em-soft);
+    box-shadow:0 10px 28px rgba(6,78,59,.12);
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .field{margin-bottom:9px}
+  .field label{
+    display:block;font-size:11.5px;font-weight:700;color:var(--em-dark);margin-bottom:3px;
+  }
+  .field select,.field input{
+    width:100%;height:44px;padding:0 11px;border-radius:12px;
+    border:1.4px solid #cbd5e1;background:#f8fafc;color:var(--text);
+    font-family:inherit;font-size:14px;font-weight:600;outline:none;transition:.15s;
+  }
+  .field select:focus,.field input:focus{
+    border-color:var(--em-bright);background:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.16);
+  }
+  .extra-box{display:none;margin-top:6px;padding-top:10px;border-top:1px dashed var(--em-soft)}
+  .extra-box.open{display:block}
+  .btn-row{display:flex;gap:8px;margin-top:10px}
+  .btn{
+    flex:1;height:46px;border:none;border-radius:13px;font-family:inherit;
+    font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;
+    justify-content:center;gap:6px;transition:transform .12s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(90deg,var(--em-dark),var(--em-bright));color:#fff;box-shadow:0 6px 14px rgba(16,185,129,.28)}
+  .btn-soft{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;flex:0 0 auto;padding:0 15px}
+  .btn-link{
+    width:100%;background:var(--em-tint);color:var(--em);border:1px solid var(--em-soft);
+    height:38px;border-radius:10px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:4px;
+  }
 
-    /* Main Container */
-    .main{max-width:600px;width:100%;margin:-24px auto 0;padding:0 12px 22px;position:relative;z-index:5;flex:1}
-    .panel{background:#fff;border-radius:22px;box-shadow:0 8px 26px rgba(6,78,59,.1);overflow:hidden;border:1px solid rgba(219,229,223,.8)}
-    .panel-top-grad{height:4px;background:linear-gradient(90deg,var(--em-b),var(--gold-b),var(--teal),var(--em-b))}
-    .panel-body{padding:14px}
-    .panel-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-    .panel-t{font-size:15.5px;font-weight:700;color:var(--em-d);display:flex;align-items:center;gap:6px}
-    .load-pill{background:var(--em-t);border:1px solid var(--em-s);color:var(--em);font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap}
-    .union-warn{display:none;align-items:center;justify-content:space-between;gap:8px;background:var(--gold-t);border:1px solid var(--gold-s);border-radius:12px;padding:8px 10px;color:var(--gold-d);font-size:12px;margin-bottom:10px;cursor:pointer}
-    .union-warn.show{display:flex}
+  /* Fast Shimmer Loading Card */
+  .loader-card{
+    display:none;margin-top:12px;background:#fff;border-radius:16px;padding:13px;
+    border:1.4px solid var(--em-soft);box-shadow:0 6px 18px rgba(6,78,59,.08);
+  }
+  .loader-card.show{display:block}
+  .loader-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .loader-left{display:flex;align-items:center;gap:9px;min-width:0}
+  .radar{
+    width:26px;height:26px;position:relative;flex-shrink:0;display:grid;place-items:center;
+  }
+  .radar-ring{
+    position:absolute;inset:0;border-radius:50%;
+    border:3px solid var(--em-border);border-top-color:var(--em-bright);
+    animation:spin .75s linear infinite;
+  }
+  .radar-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--gold);
+    animation:pulse .65s ease-in-out infinite alternate;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{from{transform:scale(.68);opacity:.7}to{transform:scale(1.1);opacity:1}}
+  .loader-label{font-size:12.5px;font-weight:700;color:var(--em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loader-pct{
+    background:var(--em-tint);border:1px solid var(--em-soft);color:var(--em-dark);
+    font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;flex-shrink:0;
+  }
+  .bar-track{
+    width:100%;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;position:relative;
+  }
+  .bar-fill{
+    height:100%;width:8%;border-radius:999px;transition:width .22s ease;
+    background:linear-gradient(90deg,var(--em),var(--em-bright),var(--gold),var(--em-bright));
+    background-size:200% 100%;
+    animation:flow 1.4s linear infinite;
+  }
+  @keyframes flow{0%{background-position:0 0}100%{background-position:200% 0}}
+  .bar-track::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.65) 50%,transparent 75%);
+    animation:shimmer 1.1s linear infinite;
+  }
+  @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .loader-stats{margin-top:6px;font-size:11.5px;color:var(--muted);font-weight:600}
 
-    /* Step Picker Cards */
-    .step-card{border:1px solid var(--bd);border-radius:14px;overflow:hidden;background:#fff;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.03)}
-    .step-hdr{padding:7px 13px;color:#fff;font-size:12.5px;font-weight:700}
-    .g1{background:linear-gradient(90deg,var(--em-d),var(--em))}
-    .g2{background:linear-gradient(90deg,var(--teal-d),var(--teal))}
-    .g3{background:linear-gradient(90deg,var(--sl-m),var(--teal-d))}
-    .g4{background:linear-gradient(90deg,var(--gold-d),var(--gold))}
-    .g5{background:linear-gradient(90deg,var(--em),var(--em-b))}
-    .step-sel{width:100%;border:0;outline:0;background:#fff;color:var(--em);font-family:inherit;font-size:15px;font-weight:600;padding:11px 13px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%230f766e' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
-    .step-sel:disabled{color:var(--sl-x);background-color:#f9fbfa}
+  /* Shimmer Skeleton Voter Cards */
+  .skel-card{
+    background:#fff;border-radius:16px;padding:14px;border:1px solid var(--em-border);
+    margin-bottom:10px;display:flex;flex-direction:column;gap:9px;
+  }
+  .skel{
+    border-radius:7px;height:14px;
+    background:linear-gradient(90deg,#e6eeea 25%,#f7fbf9 50%,#dce6e1 75%);
+    background-size:200% 100%;animation:sk 1.1s ease-in-out infinite;
+  }
+  @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 
-    /* Fields */
-    .fld{margin-bottom:10px}
-    .fld label{display:block;font-size:13px;font-weight:700;color:var(--tx);margin:0 0 5px 2px}
-    .inp-box{display:flex;align-items:center;border:1.4px solid var(--bd);border-radius:14px;background:#fff;padding:0 5px 0 13px;min-height:48px;transition:border-color .15s}
-    .inp-box:focus-within{border-color:var(--teal)}
-    .inp-box input,.inp-box select{flex:1;border:0;outline:0;background:transparent;font-family:inherit;font-size:14.5px;color:var(--tx);padding:10px 0;min-width:0}
-    .inp-box input::placeholder{color:var(--ph)}
-    .x-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--red-b);background:var(--red-t);color:var(--red);font-size:16px;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0}
-    .x-btn.show{display:inline-flex}
-    .extra-btn{width:100%;border:1.2px solid var(--teal-s);background:#f4faf7;color:var(--teal-d);border-radius:14px;padding:11px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin:4px 0 10px}
-    .extra-panel{display:none;background:#f8fbf9;border:1px solid var(--bd);border-radius:14px;padding:11px;margin-bottom:10px}
-    .extra-panel.open{display:block}
-    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .act-row{display:flex;gap:10px;margin-top:6px}
-    .btn-rst{height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--sl-b);background:#fff;color:var(--tx);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .btn-src{flex:1;height:50px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--em-d),var(--teal));color:#fff;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(6,78,59,.22)}
-    .btn-src:active,.btn-rst:active{transform:scale(.98)}
+  /* Status Strip */
+  .status-pill{
+    margin-top:10px;background:#fff;border:1px solid var(--em-border);border-radius:13px;
+    padding:9px 12px;display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#334e47;
+  }
+  .s-dot{width:9px;height:9px;border-radius:50%;background:var(--em-bright);flex-shrink:0}
+  .manifest-bar{
+    display:none;margin-top:8px;padding:8px 12px;border-radius:12px;cursor:pointer;
+    background:var(--teal-tint);border:1px solid var(--teal-soft);color:var(--teal);
+    font-size:12px;font-weight:700;align-items:center;justify-content:space-between;
+  }
+  .manifest-bar.show{display:flex}
 
-    /* Status & Progress */
-    .prog-card{display:none;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-    .prog-card.show{display:block}
-    .prog-hdr{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--em);margin-bottom:6px}
-    .prog-track{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:6px}
-    .prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--em-b),var(--gold-b));border-radius:999px;transition:width .2s}
-    .prog-meta{font-size:11.5px;color:var(--dim)}
-    .status-bar{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:#334e47;box-shadow:0 1px 4px rgba(0,0,0,.03)}
-    .st-l{display:flex;align-items:center;gap:8px;min-width:0}
-    .st-dot{width:9px;height:9px;border-radius:50%;background:var(--em-g);flex-shrink:0}
-    .st-dot.busy{background:var(--gold-b);animation:pulse 1s infinite}
-    .mini-btn{border:1px solid var(--em-s);background:var(--em-t);color:var(--em);border-radius:10px;padding:5px 10px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-    .manifest-bar{display:none;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;border-radius:14px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;background:var(--teal-t);border:1px solid var(--teal-s);color:var(--teal-d)}
-    .manifest-bar.warn{background:var(--gold-t);border-color:var(--gold-s);color:var(--gold-d)}
-    .manifest-bar.show{display:flex}
+  /* Results Summary */
+  .res-head{
+    display:flex;align-items:center;gap:8px;margin:14px 2px 8px;
+  }
+  .res-head h2{font-size:15.5px;color:var(--em-dark);font-weight:700}
+  .speed-pill{
+    background:var(--gold-tint);border:1px solid var(--gold-border);color:var(--gold-dark);
+    font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+  }
+  .hint-box{
+    margin-top:12px;padding:18px 14px;border-radius:16px;text-align:center;
+    background:linear-gradient(135deg,var(--em-tint),var(--gold-tint));
+    border:1.5px solid var(--em-soft);color:var(--em);font-size:13.5px;font-weight:600;line-height:1.55;
+  }
+  .err-box{
+    margin-top:10px;padding:16px;border-radius:14px;text-align:center;
+    background:var(--danger-bg);border:1px solid #fecaca;color:var(--danger);font-size:13.5px;font-weight:600;
+  }
 
-    /* Hint / Empty */
-    .hint-box{margin-top:12px;border-radius:16px;padding:18px 14px;text-align:center;font-size:13.5px;font-weight:600;color:var(--em);background:linear-gradient(135deg,var(--em-t),var(--gold-t));border:1.5px solid var(--em-s)}
-    .err-box{margin-top:12px;border-radius:14px;padding:16px;text-align:center;font-size:13.5px;font-weight:600;color:var(--red-d);background:var(--red-bg);border:1px solid var(--red-s)}
-    .res-hdr{margin:14px 2px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .res-hdr h3{font-size:16px;font-weight:700;color:var(--em-d)}
-    .spd-pill{background:var(--gold-p);color:var(--gold-d);font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+  /* Voter Card */
+  .vcard{
+    background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;
+    border:1.5px solid var(--em-soft);box-shadow:0 5px 16px rgba(6,78,59,.08);
+    position:relative;overflow:hidden;
+  }
+  .ribbon{
+    position:absolute;top:0;right:0;width:54px;height:22px;
+    border-bottom-left-radius:16px;
+    background:linear-gradient(135deg,var(--em-bright),var(--gold));
+  }
+  .v-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-right:44px}
+  .v-name{font-size:18px;font-weight:700;color:var(--em)}
+  .v-gender{
+    font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
+    background:var(--em-tint);border:1px solid var(--em-soft);color:var(--em);
+  }
+  .v-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .id-pill{
+    font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;
+    background:var(--gold-tint);border:1px solid #fcd34d;color:var(--gold-dark);
+  }
+  .src-pill{
+    font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;
+    background:var(--teal-tint);border:1px solid var(--teal-soft);color:var(--teal);
+  }
+  .match-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .m-state{font-size:12px;font-weight:700;color:var(--em);margin-right:3px}
+  .m-state.part{color:var(--gold-dark)}
+  .m-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid}
+  .m-ok{background:#d1fae5;border-color:var(--em-soft);color:var(--em)}
+  .m-no{background:#fee2e2;border-color:#fca5a5;color:var(--danger)}
+  .m-fuzzy{background:#fef3c7;border-color:#fcd34d;color:var(--gold-dark)}
 
-    /* VoterResultCard (1:1 Android Match) */
-    .vcard{background:#fff;border:1.5px solid var(--em-s);border-radius:18px;box-shadow:0 3px 12px rgba(6,78,59,.07);margin-top:12px;position:relative;overflow:hidden}
-    .v-ribbon{position:absolute;top:0;right:0;width:54px;height:22px;border-bottom-left-radius:16px;background:linear-gradient(135deg,var(--em-b),var(--gold-b))}
-    .v-in{padding:14px}
-    .v-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding-right:46px}
-    .v-name{font-size:18px;font-weight:700;color:var(--em);line-height:1.25}
-    .gender-p{background:var(--em-t);border:1px solid var(--em-p);color:var(--em);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
-    .v-id-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:6px}
-    .id-p{background:var(--gold-p);border:1px solid #fcd34d;color:var(--gold-d);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
-    .src-p{background:var(--teal-t);border:1px solid var(--teal-s);color:var(--teal-x);font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
-    .match-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;font-size:11.5px;font-weight:700}
-    .mp-ok{background:#d1fae5;border:1px solid var(--em-s);color:var(--em);padding:2px 8px;border-radius:999px}
-    .mp-no{background:#fee2e2;border:1px solid var(--red-b);color:var(--red-d);padding:2px 8px;border-radius:999px}
-    .v-strips{margin-top:10px}
-    .strip{background:var(--alt);border:1px solid #e6efec;border-radius:12px;padding:7px 10px;margin-bottom:6px;display:flex;gap:8px;align-items:flex-start}
-    .strip-ico{color:var(--teal-d);font-size:14px;margin-top:2px}
-    .strip-k{font-size:11px;font-weight:700;color:var(--teal)}
-    .strip-v{font-size:13.5px;font-weight:700;color:var(--tx)}
-    .loc3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
-    .lp{border-radius:11px;padding:6px;text-align:center;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .lp1{background:var(--em-t);border:1px solid var(--em-p);color:var(--em)}
-    .lp2{background:var(--gold-t);border:1px solid var(--gold-s);color:var(--gold-d)}
-    .lp3{background:var(--teal-t);border:1px solid var(--teal-s);color:var(--teal-x)}
-    .addr-bar{margin-top:8px;background:var(--gold-t);border:1px solid var(--gold-s);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--sl-s);font-weight:500}
-    .slip-bar{margin-top:8px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13px;font-weight:700;color:var(--tx)}
-    .slip-bar span{font-size:11.5px;color:var(--teal)}
-    .v-acts{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .v-pills{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-    .pill-a{border:0;border-radius:999px;padding:7px 11px;color:#fff;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-    .pa1{background:linear-gradient(90deg,var(--em-b),var(--em))}
-    .pa2{background:linear-gradient(90deg,var(--teal),var(--teal-d))}
-    .pa3{background:linear-gradient(90deg,var(--gold),var(--gold-d))}
-    .pa4{background:linear-gradient(90deg,var(--sl-m),var(--sl))}
-    .star-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--sl-b);background:#f8fafc;color:var(--sl-x);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-    .star-btn.saved{background:var(--gold-p);border-color:var(--gold-b);color:var(--gold-d)}
-    .more-btn{width:100%;height:48px;margin-top:12px;border-radius:14px;border:1.5px solid var(--em-s);background:#fff;color:var(--em);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .info-strip{
+    margin-top:6px;padding:7px 10px;border-radius:11px;
+    background:var(--alt);border:1px solid #e6efec;
+  }
+  .info-strip .lbl{font-size:11px;font-weight:700;color:var(--teal)}
+  .info-strip .val{font-size:13.5px;font-weight:700;color:var(--text)}
 
-    /* Footer */
-    .footer{background:var(--foot);border-top:1px solid var(--bd);text-align:center;font-size:11.5px;color:var(--dim);padding:16px}
+  .loc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .loc-pill{
+    text-align:center;font-size:11.5px;font-weight:700;padding:6px 4px;border-radius:10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid;
+  }
+  .lp-em{background:var(--em-tint);border-color:var(--em-soft);color:var(--em)}
+  .lp-gd{background:var(--gold-tint);border-color:var(--gold-border);color:var(--gold-dark)}
+  .lp-tl{background:var(--teal-tint);border-color:var(--teal-soft);color:var(--teal)}
 
-    /* Drawer */
-    .drawer-bg{display:none;position:fixed;inset:0;background:rgba(4,19,16,.62);z-index:180}
-    .drawer-bg.open{display:block}
-    .drawer{width:300px;max-width:86vw;height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:6px 0 30px rgba(0,0,0,.35)}
-    .dr-hdr{background:linear-gradient(135deg,var(--h1),var(--h3));color:#fff;padding:18px 14px}
-    .dr-hdr h3{font-size:16px;font-weight:700}
-    .dr-hdr p{font-size:12px;color:var(--em-p);margin-top:2px}
-    .dr-body{padding:10px;overflow-y:auto;flex:1}
-    .dr-item{width:100%;border:1px solid var(--bd);background:#f8fbf9;border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--tx);cursor:pointer;text-align:left}
-    .dr-item small{background:var(--em-t);color:var(--em);padding:2px 8px;border-radius:999px;font-size:11px}
+  .addr-bar{
+    margin-top:8px;padding:8px 10px;border-radius:11px;
+    background:var(--gold-tint);border:1px solid var(--gold-border);
+    font-size:12.5px;font-weight:600;color:#475569;
+  }
 
-    /* Modal */
-    .modal-bg{display:none;position:fixed;inset:0;background:rgba(4,19,16,.66);z-index:210;align-items:center;justify-content:center;padding:14px}
-    .modal-bg.open{display:flex}
-    .modal{background:#fff;border-radius:20px;max-width:520px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.36)}
-    .modal-h{background:var(--em-d);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
-    .modal-h button{background:transparent;border:0;color:#fff;font-size:22px;cursor:pointer;width:36px;height:36px}
-    .modal-b{padding:14px;overflow-y:auto;font-size:13px;line-height:1.55}
-    .drow{background:var(--alt);border:1px solid var(--bd);border-radius:11px;padding:9px 11px;margin-bottom:8px;font-size:12px}
-    .drow.err{border-color:var(--red-b);background:var(--red-bg);color:var(--red-d)}
-    .slip-card{border:2px solid var(--em);border-radius:16px;padding:14px;background:linear-gradient(180deg,var(--em-t),#fff)}
-    .slip-card h3{color:var(--em-d);text-align:center;margin-bottom:10px;font-size:17px}
-    .slip-line{padding:5px 0;border-bottom:1px dashed var(--bd);font-size:13px}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--mid);color:var(--em-p);padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:260;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 20px rgba(0,0,0,.3)}
-    .toast.show{opacity:1}
-  </style>
+  /* Inline Expandable Full Details (Screenshot 3 style) */
+  .details-wrap{
+    margin-top:9px;border-radius:12px;border:1px solid var(--em-border);overflow:hidden;background:var(--alt);
+  }
+  .details-toggle{
+    width:100%;border:none;background:transparent;padding:11px 12px;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;font-family:inherit;
+  }
+  .details-toggle .dt-l{font-size:13.5px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+  .details-toggle .dt-r{font-size:11.5px;font-weight:700;color:var(--teal)}
+  .details-body{
+    display:none;background:#fff;padding:11px 12px;border-top:1px solid var(--em-border);
+  }
+  .details-body.open{display:block;animation:fadeSlide .18s ease}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .det-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px}
+  .det-item .dl{font-size:11px;color:var(--muted);font-weight:600}
+  .det-item .dv{font-size:13px;color:var(--text);font-weight:700;word-break:break-word}
+  .det-addr{
+    margin-top:9px;padding:8px 10px;border-radius:10px;
+    background:var(--gold-tint);border:1px solid var(--gold-border);
+  }
+  .det-addr .dl{font-size:11px;color:var(--gold-dark);font-weight:700}
+  .det-addr .dv{font-size:12.5px;color:var(--text);font-weight:600}
+  .det-slip-btn{
+    margin-top:9px;width:100%;height:40px;border:none;border-radius:10px;
+    background:linear-gradient(90deg,var(--em),var(--teal));color:#fff;
+    font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  }
+
+  .actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .act-group{display:flex;gap:6px;flex-wrap:wrap}
+  .apill{
+    border:none;border-radius:999px;padding:7px 11px;font-family:inherit;
+    font-size:11.5px;font-weight:700;color:#fff;cursor:pointer;
+  }
+  .ap-copy{background:linear-gradient(90deg,var(--em-bright),var(--em))}
+  .ap-share{background:linear-gradient(90deg,#14b8a6,var(--teal))}
+  .ap-fam{background:linear-gradient(90deg,#fbbf24,var(--gold-dark))}
+  .ap-png{background:linear-gradient(90deg,#64748b,#334155)}
+  .star-btn{
+    width:38px;height:38px;border-radius:50%;border:1.5px solid #cbd5e1;
+    background:#f8fafc;font-size:18px;cursor:pointer;display:grid;place-items:center;
+  }
+  .star-btn.saved{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+
+  .load-more{
+    width:100%;height:46px;border-radius:13px;border:1.5px solid var(--em-soft);
+    background:#fff;color:var(--em);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+
+  /* Drawer & Modals */
+  .overlay{
+    position:fixed;inset:0;background:rgba(2,18,14,.55);z-index:60;display:none;
+  }
+  .overlay.show{display:block}
+  .drawer{
+    position:fixed;top:0;left:0;bottom:0;width:290px;max-width:85vw;background:#fff;z-index:70;
+    transform:translateX(-102%);transition:.22s ease;display:flex;flex-direction:column;
+    box-shadow:6px 0 28px rgba(0,0,0,.25);
+  }
+  .drawer.open{transform:translateX(0)}
+  .d-head{
+    padding:18px 14px;background:linear-gradient(155deg,#042018,#065f46);color:#fff;
+  }
+  .d-body{padding:10px;overflow-y:auto;flex:1}
+  .d-item{
+    width:100%;border:none;background:transparent;padding:12px;border-radius:12px;
+    font-family:inherit;font-size:14px;font-weight:600;color:var(--text);
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;text-align:left;
+  }
+  .d-item:hover{background:var(--em-tint);color:var(--em)}
+  .d-badge{font-size:11px;font-weight:700;background:var(--em-tint);color:var(--em);padding:2px 8px;border-radius:999px}
+
+  .modal{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:94vw;max-width:540px;max-height:86vh;background:#fff;border-radius:20px;
+    z-index:80;display:none;flex-direction:column;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .modal.show{display:flex}
+  .m-head{
+    padding:13px 16px;background:var(--em-tint);border-bottom:1px solid var(--em-border);
+    display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--em-dark);
+  }
+  .m-close{
+    width:34px;height:34px;border-radius:10px;border:1px solid #fecaca;background:#fff;
+    color:var(--danger);font-size:16px;font-weight:700;cursor:pointer;
+  }
+  .m-body{padding:14px;overflow-y:auto;flex:1;font-size:13.5px}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:#064e3b;color:#fff;padding:10px 16px;border-radius:999px;
+    font-size:13px;font-weight:600;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);
+  }
+  .toast.show{display:block}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:20px;padding:0 12px}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-in">
-      <div class="tb-l">
-        <button class="tb-btn" id="menuBtn1" aria-label="মেনু">☰</button>
-        <div class="tb-title">SHADOW VOTER INFORMATION</div>
-      </div>
-      <div class="tb-r">
-        <span class="pro-pill">PRO ২০২৭</span>
-        <button class="tb-btn" id="diagBtn" aria-label="ডায়াগনস্টিকস">
-          🐞<span class="err-badge" id="errBadge">০</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
-  <section class="hero">
-    <div class="hero-dots"></div>
-    <div class="orb orb1"></div>
-    <div class="orb orb2"></div>
-    <div class="hero-in">
-      <div class="hero-top">
-        <button class="hero-menu" id="menuBtn2" aria-label="মেনু খুলুন">☰<span class="nb" id="noticeBadge">৩</span></button>
-        <div class="brand-pill"><div class="shield-box">🛡️</div><span>SHADOW VOTER PRO</span></div>
-      </div>
-      <h2>সমগ্র <span class="g">বাংলাদেশের</span> ভোটার তালিকা</h2>
-      <p class="hero-sub">১৬ ডাটাবেজ • সুপার ফাস্ট লাইভ-স্ট্রিমিং অনুসন্ধান ২০২৭</p>
-      <div class="clock-card">
-        <div class="clk-row1">
-          <span class="live-dot"></span>
-          <span class="clk-time" id="clkTime">--:--</span>
-          <span class="clk-sec" id="clkSec">--</span>
-          <span class="clk-ap" id="clkAp">AM</span>
-          <span class="clk-ph" id="clkPh">দিন</span>
-          <span class="clk-day" id="clkDay">---</span>
-        </div>
-        <div class="clk-row2">
-          <span id="clkEn">--</span><span class="clk-sep">•</span>
-          <span id="clkBn">--</span><span class="clk-sep">•</span>
-          <span id="clkHj">--</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <main class="main">
-    <section class="panel">
-      <div class="panel-top-grad"></div>
-      <div class="panel-body">
-        <div class="panel-hdr">
-          <div class="panel-t">⚙️ অনুসন্ধান ফিল্টার</div>
-          <div class="load-pill" id="loadedPill">০ ভোটার লোড</div>
-        </div>
-        <div class="union-warn" id="unionWarn">
-          <span id="unionWarnTxt">রিমোট ইউনিয়ন তালিকা ব্যর্থ — স্থানীয় ডাটা চালু</span>
-          <span>↻</span>
-        </div>
-
-        <div class="step-card"><div class="step-hdr g1">🌍 ধাপ ১ : বিভাগ নির্বাচন (৮টি)</div><select class="step-sel" id="divisionSel"></select></div>
-        <div class="step-card"><div class="step-hdr g2">🏛️ ধাপ ২ : জেলা নির্বাচন (৬৪টি)</div><select class="step-sel" id="districtSel"></select></div>
-        <div class="step-card"><div class="step-hdr g3" id="seatHdr">📁 এলাকা / আসন</div><select class="step-sel" id="seatSel" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-        <div class="step-card"><div class="step-hdr g4">🏞️ ধাপ ৩ : উপজেলা</div><select class="step-sel" id="upazilaSel" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
-        <div class="step-card"><div class="step-hdr g5" id="unionHdr">📍 ধাপ ৪ : ইউনিয়ন</div><select class="step-sel" id="unionSel" disabled><option value="">আগে উপজেলা নির্বাচন করুন</option></select></div>
-
-        <div class="fld"><label for="nameIn">👤 নাম</label><div class="inp-box"><input id="nameIn" placeholder="নাম লিখুন (বাংলা বা ইংরেজি)"><button class="x-btn" data-clr="nameIn">×</button></div></div>
-        <div class="fld"><label for="fatherIn">👨 পিতার নাম</label><div class="inp-box"><input id="fatherIn" placeholder="পিতার নাম"><button class="x-btn" data-clr="fatherIn">×</button></div></div>
-        <div class="fld"><label for="motherIn">👩 মাতার নাম</label><div class="inp-box"><input id="motherIn" placeholder="মাতার নাম"><button class="x-btn" data-clr="motherIn">×</button></div></div>
-
-        <button class="extra-btn" id="extraToggle">+ আরও সার্চ অপশন (ওয়ার্ড, এলাকা, জন্ম তারিখ, ভোটার নম্বর, লিঙ্গ) ▾</button>
-        <div class="extra-panel" id="extraPanel">
-          <div class="two-col">
-            <div class="fld"><label for="wardIn">ওয়ার্ড নম্বর</label><div class="inp-box"><input id="wardIn" placeholder="03 বা ৩"><button class="x-btn" data-clr="wardIn">×</button></div></div>
-            <div class="fld"><label for="genderSel">লিঙ্গ</label><div class="inp-box"><select id="genderSel"><option value="">সকল</option><option value="পুরুষ">পুরুষ</option><option value="মহিলা">মহিলা</option></select></div></div>
-          </div>
-          <div class="fld"><label for="areaIn">এলাকা / গ্রাম</label><div class="inp-box"><input id="areaIn" placeholder="গ্রাম বা পাড়ার নাম"><button class="x-btn" data-clr="areaIn">×</button></div></div>
-          <div class="fld"><label for="dobIn">জন্ম তারিখ / সাল</label><div class="inp-box"><input id="dobIn" placeholder="15/08/1990 বা 1990"><button class="x-btn" data-clr="dobIn">×</button></div></div>
-          <div class="fld"><label for="voterNoIn">ভোটার নম্বর</label><div class="inp-box"><input id="voterNoIn" placeholder="ভোটার নম্বর লিখুন"><button class="x-btn" data-clr="voterNoIn">×</button></div></div>
-        </div>
-
-        <div class="act-row">
-          <button class="btn-rst" id="resetBtn">↻ রিসেট</button>
-          <button class="btn-src" id="searchBtn">🔍 অনুসন্ধান করুন</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="prog-card" id="progCard">
-      <div class="prog-hdr"><span id="progTitle">লোড হচ্ছে...</span><span id="progPct">০%</span></div>
-      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
-      <div class="prog-meta" id="progMeta">সোর্স ০/০ • ফাইল ০ • রেকর্ড ০ • ত্রুটি ০</div>
-    </div>
-
-    <div class="status-bar">
-      <div class="st-l"><span class="st-dot" id="stDot"></span><span id="stTxt">প্রস্তুত — বিভাগ ও জেলা নির্বাচন করুন</span></div>
-      <button class="mini-btn" id="refreshBtn">↻ রিফ্রেশ</button>
-    </div>
-
-    <div class="manifest-bar" id="manifestBar">
-      <span id="manifestTxt">ম্যানিফেস্ট যাচাইকৃত</span><span>🐞</span>
-    </div>
-
-    <div id="resultsArea">
-      <div class="hint-box">🔍 জেলা নির্বাচন করে তথ্য দিন এবং অনুসন্ধান করুন বাটনে ক্লিক করুন। ক্যাশ না থাকলেও লোড চলাকালীন ফাস্ট রেজাল্ট দেখাবে।</div>
-    </div>
-  </main>
-
-  <footer class="footer">তথ্যসূত্র: চূড়ান্ত ভোটার তালিকা ২০২৭-১১-২৪ | SHADOW VOTER INFORMATION (১৬ ডাটাবেজ)</footer>
-
-  <!-- Slide-out Drawer -->
-  <div class="drawer-bg" id="drawerBg">
-    <aside class="drawer">
-      <div class="dr-hdr">
-        <h3>SHADOW Voter User</h3>
-        <p id="drSub">সবার জন্য উন্মুক্ত • ২০২৭ প্রো</p>
-      </div>
-      <div class="dr-body">
-        <button class="dr-item" id="drCached"><span>💾 সকল ক্যাশড জেলা একত্রিত</span><small id="drCachedCnt">০টি</small></button>
-        <button class="dr-item" id="drSaved"><span>⭐ সংরক্ষিত ভোটার</span><small id="drSavedCnt">০</small></button>
-        <button class="dr-item" id="drHistory"><span>🕘 অনুসন্ধান ইতিহাস</span><small id="drHistCnt">০</small></button>
-        <button class="dr-item" id="drDiag"><span>🐞 ম্যানিফেস্ট ও ডায়াগনস্টিকস</span><small id="drErrCnt">০</small></button>
-        <button class="dr-item" id="drNotices"><span>📢 জরুরি নোটিশ ও আপডেট</span><small>৩</small></button>
-        <button class="dr-item" id="drHelp"><span>❓ ব্যবহার নির্দেশিকা</span></button>
-      </div>
-    </aside>
+<header class="topbar">
+  <div class="tb-left">
+    <button class="tb-btn" id="menuBtn" aria-label="মেনু">☰</button>
+    <div class="tb-title">SHADOW VOTER INFORMATION</div>
   </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="tb-badge">PRO ২০২৭</span>
+    <button class="tb-btn" id="diagBtn" aria-label="ডায়াগনস্টিকস">
+      🛠️<span class="err-dot" id="errDot">0</span>
+    </button>
+  </div>
+</header>
 
-  <!-- Modal Host -->
-  <div class="modal-bg" id="modalBg">
-    <div class="modal">
-      <div class="modal-h"><span id="mTitle">তথ্য</span><button id="mClose">×</button></div>
-      <div class="modal-b" id="mBody"></div>
+<section class="hero">
+  <div class="hero-wrap">
+    <div class="hero-kicker">🌙 সুপার-ফাস্ট CDN + Fuzzy বাংলা সার্চ ইঞ্জিন</div>
+    <h1>ভোটার তথ্য অনুসন্ধান কেন্দ্র</h1>
+    <div class="clock-card">
+      <div>
+        <div class="clock-time"><span id="clkTime">০০:০০</span> <span class="clock-sec" id="clkSec">০০</span></div>
+        <div style="font-size:11px;color:#a7f3d0;font-weight:600" id="clkPhase">রাত • AM</div>
+      </div>
+      <div class="clock-meta">
+        <div id="clkDay" style="font-weight:700;color:#fff">মঙ্গলবার</div>
+        <div id="clkDate">--</div>
+      </div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+</section>
+
+<main class="wrap">
+  <div class="panel">
+    <div class="grid2">
+      <div class="field">
+        <label>📍 ধাপ ১: বিভাগ</label>
+        <select id="selDiv"><option value="">বিভাগ নির্বাচন করুন</option></select>
+      </div>
+      <div class="field">
+        <label>🗺️ ধাপ ২: জেলা</label>
+        <select id="selDis"><option value="">আগে বিভাগ বা সরাসরি</option></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>🏛️ আসন (ঐচ্ছিক)</label>
+        <select id="selSeat"><option value="">আগে জেলা নির্বাচন করুন</option></select>
+      </div>
+      <div class="field">
+        <label>🏞️ ধাপ ৩: উপজেলা</label>
+        <select id="selUp"><option value="">আগে জেলা নির্বাচন করুন</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>📌 ধাপ ৪: ইউনিয়ন / পৌরসভা</label>
+      <select id="selUn"><option value="">সকল ইউনিয়ন</option></select>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label>👤 নাম (ভুল বানানেও মিলবে)</label>
+        <input id="qName" type="text" placeholder="যেমন: সিমুল / শিমুল">
+      </div>
+      <div class="field">
+        <label>👨 পিতা / স্বামী</label>
+        <input id="qFather" type="text" placeholder="পিতার নাম লিখুন">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>👩 মাতা</label>
+        <input id="qMother" type="text" placeholder="মাতার নাম লিখুন">
+      </div>
+      <div class="field">
+        <label>🆔 ভোটার নম্বর / ID</label>
+        <input id="qVoter" type="text" placeholder="ভোটার নম্বর">
+      </div>
+    </div>
+
+    <button class="btn-link" id="toggleExtra">⚙️ অতিরিক্ত ফিল্টার (ওয়ার্ড, লিঙ্গ, জন্মতারিখ, এলাকা)</button>
+    <div class="extra-box" id="extraBox">
+      <div class="grid2">
+        <div class="field"><label>ওয়ার্ড নং</label><input id="qWard" type="text" placeholder="যেমন: ৬"></div>
+        <div class="field">
+          <label>লিঙ্গ</label>
+          <select id="qGender">
+            <option value="">সকল</option>
+            <option value="পুরুষ">পুরুষ</option>
+            <option value="মহিলা">মহিলা</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>জন্ম তারিখ / সাল</label><input id="qDob" type="text" placeholder="যেমন: 1995"></div>
+        <div class="field"><label>এলাকা / গ্রাম</label><input id="qArea" type="text" placeholder="গ্রামের নাম"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="searchBtn">🔍 অনুসন্ধান করুন</button>
+      <button class="btn btn-soft" id="resetBtn">↺ রিসেট</button>
+    </div>
+  </div>
+
+  <!-- Fast Loading Animation Card -->
+  <div class="loader-card" id="loaderCard">
+    <div class="loader-top">
+      <div class="loader-left">
+        <div class="radar"><div class="radar-ring"></div><div class="radar-dot"></div></div>
+        <div class="loader-label" id="loaderLabel">ডাটা লোড হচ্ছে...</div>
+      </div>
+      <div class="loader-pct" id="loaderPct">০%</div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+    <div class="loader-stats" id="loaderStats">সোর্স: ০ • ফাইল: ০ • রেকর্ড: ০</div>
+  </div>
+
+  <div class="status-pill">
+    <span class="s-dot" id="statusDot"></span>
+    <span id="statusText">জেলা নির্বাচন করুন — jsDelivr CDN দিয়ে সুপার-ফাস্ট লোড হবে।</span>
+  </div>
+
+  <div class="manifest-bar" id="manifestBar">
+    <span id="manifestTxt">ম্যানিফেস্ট রিপোর্ট</span>
+    <span>🛠️ দেখুন</span>
+  </div>
+
+  <div id="resultsArea">
+    <div class="hint-box">🔍 জেলা নির্বাচন করে তথ্য দিন এবং অনুসন্ধান করুন বাটনে চাপ দিন। ক্যাশ না থাকলেও স্ট্রিমিং লোডের সাথে সাথে ফলাফল দেখাবে।</div>
+  </div>
+</main>
+
+<footer>Shadow Voter Information • jsDelivr CDN + GitHub Pages + Raw Multi-Mirror • ২০২৭ প্রো</footer>
+
+<!-- Drawer -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="d-head">
+    <div style="font-size:17px;font-weight:700">Shadow Voter Pro</div>
+    <div style="font-size:12px;color:#a7f3d0;margin-top:2px">১৬ ডাটাবেজ • CDN ফলব্যাক • Fuzzy সার্চ</div>
+  </div>
+  <div class="d-body">
+    <button class="d-item" data-act="saved"><span>⭐ সংরক্ষিত ভোটার</span><span class="d-badge" id="dSavedCnt">০</span></button>
+    <button class="d-item" data-act="diag"><span>🛠️ ম্যানিফেস্ট ও ডায়াগনস্টিকস</span><span class="d-badge" id="dErrCnt">০</span></button>
+    <button class="d-item" data-act="refresh"><span>🔄 বর্তমান জেলা রিফ্রেশ করুন</span></button>
+    <button class="d-item" data-act="clearCache"><span>🗑️ ক্যাশ পরিষ্কার করুন</span></button>
+  </div>
+</aside>
+
+<!-- Generic Modal -->
+<div class="modal" id="modal">
+  <div class="m-head">
+    <span id="mTitle">তথ্য</span>
+    <button class="m-close" id="mClose">✕</button>
+  </div>
+  <div class="m-body" id="mBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const REPO_OWNER = "facebookfack700-crypto";
-const MAIN_PAGES = `https://${REPO_OWNER}.github.io/main/`;
-const MAIN_RAW = `https://raw.githubusercontent.com/${REPO_OWNER}/main/main/`;
-const MANIKGANJ_SHA = "bf08693bb1ffce61aa00cc330db6a8dabec24853";
-const TOTAL_DBS = 16;
+(() => {
+  "use strict";
 
-const BD_DATA = {
-  "ঢাকা":{"ঢাকা":["ধামরাই","দোহার","কেরানীগঞ্জ","নবাবগঞ্জ","সাভার"],"গাজীপুর":["গাজীপুর সদর","কালিয়াকৈর","কালীগঞ্জ","কাপাসিয়া","শ্রীপুর"],"কিশোরগঞ্জ":["কিশোরগঞ্জ সদর","অষ্টগ্রাম","বাজিতপুর","ভৈরব","হোসেনপুর","ইটনা","করিমগঞ্জ","কটিয়াদী","কুলিয়ারচর","মিঠামইন","নিকলী","পাকুন্দিয়া","তাড়াইল"],"মানিকগঞ্জ":["মানিকগঞ্জ সদর","দৌলতপুর","ঘিওর","হরিরামপুর","সাটুরিয়া","শিবালয়","সিংগাইর"],"মুন্সিগঞ্জ":["মুন্সিগঞ্জ সদর","গজারিয়া","লৌহজং","সিরাজদিখান","শ্রীনগর","টংগীবাড়ী"],"নারায়ণগঞ্জ":["নারায়ণগঞ্জ সদর","আড়াইহাজার","বন্দর","রূপগঞ্জ","সোনারগাঁ"],"নরসিংদী":["নরসিংদী সদর","বেলাবো","মনোহরদী","পলাশ","রায়পুরা","শিবপুর"],"টাঙ্গাইল":["টাঙ্গাইল সদর","বাসাইল","ভূঞাপুর","দেলদুয়ার","ধনবাড়ী","ঘাটাইল","গোপালপুর","কালিহাতী","মধুপুর","মির্জাপুর","নাগরপুর","সখিপুর"],"ফরিদপুর":["ফরিদপুর সদর","আলফাডাঙ্গা","ভাঙ্গা","বোয়ালমারী","চরভদ্রাসন","মধুখালী","নগরকান্দা","সদরপুর","সালথা"],"গোপালগঞ্জ":["গোপালগঞ্জ সদর","কাশিয়ানী","কোটালীপাড়া","মুকসুদপুর","টুঙ্গিপাড়া"],"মাদারীপুর":["মাদারীপুর সদর","কালকিনি","রাজৈর","শিবচর"],"রাজবাড়ী":["রাজবাড়ী সদর","বালিয়াকান্দি","গোয়ালন্দ","পাংশা"],"শরীয়তপুর":["শরীয়তপুর সদর","ভেদরগঞ্জ","ডামুড্যা","গোসাইরহাট","নড়িয়া","জাজিরা"]},
-  "চট্টগ্রাম":{"চট্টগ্রাম":["চট্টগ্রাম","আনোয়ারা","বাঁশখালী","বোয়ালখালী","চন্দনাইশ","ফটিকছড়ি","হাটহাজারী","কর্ণফুলী","লোহাগাড়া","মীরসরাই","পটিয়া","রাঙ্গুনিয়া","রাউজান","সন্দ্বীপ","সাতকানিয়া","সীতাকুণ্ড"],"কক্সবাজার":["কক্সবাজার সদর","চকরিয়া","কুতুবদিয়া","মহেশখালী","রামু","টেকনাফ","উখিয়া","পেকুয়া"],"কুমিল্লা":["কুমিল্লা সদর","আদর্শ সদর","বরুড়া","ব্রাহ্মণপাড়া","বুড়িচং","চান্দিনা","চৌদ্দগ্রাম","দাউদকান্দি","দেবিদ্বার","হোমনা","লাকসাম","মনোহরগঞ্জ","মেঘনা","মুরাদনগর","নাঙ্গলকোট","তিতাস","সদর দক্ষিণ"],"ব্রাহ্মণবাড়িয়া":["ব্রাহ্মণবাড়িয়া সদর","আখাউড়া","আশুগঞ্জ","বাঞ্ছারামপুর","কসবা","নবীনগর","নাসিরনগর","সরাইল"],"চাঁদপুর":["চাঁদপুর সদর","ফরিদগঞ্জ","হাইমচর","হাজীগঞ্জ","কচুয়া","মতলব দক্ষিণ","মতলব উত্তর","শাহরাস্তি"],"ফেনী":["ফেনী সদর","ছাগলনাইয়া","দাগনভূঁইয়া","পরশুরাম","সোনাগাজী","ফুলগাজী"],"লক্ষ্মীপুর":["লক্ষ্মীপুর সদর","কমলনগর","রায়পুর","রামগঞ্জ","রামগতি"],"নোয়াখালী":["নোয়াখালী সদর","বেগমগঞ্জ","চাটখিল","কোম্পানীগঞ্জ","হাতিয়া","কবিরহাট","সেনবাগ","সোনাইমুড়ী","সুবর্ণচর"],"খাগড়াছড়ি":["খাগড়াছড়ি সদর","দীঘিনালা","গুইমারা","লক্ষ্মীছড়ি","মহালছড়ি","মানিকছড়ি","মাটিরাঙ্গা","পানছড়ি","রামগড়"],"রাঙ্গামাটি":["রাঙ্গামাটি সদর","বাঘাইছড়ি","বরকল","জুরাইছড়ি","কাপ্তাই","লংগদু","নানিয়ারচর","রাজস্থলী","বিলাইছড়ি","কাউখালী"],"বান্দরবান":["বান্দরবান সদর","আলীকদম","লামা","নাইক্ষ্যংছড়ি","রোয়াংছড়ি","রুমা","থানচি"]},
-  "রাজশাহী":{"রাজশাহী":["রাজশাহী সদর","বাঘা","বাগমারা","চারঘাট","দুর্গাপুর","গোদাগাড়ী","মোহনপুর","পবা","পুঠিয়া","তানোর"],"বগুড়া":["বগুড়া সদর","আদমদীঘি","ধুনট","ধূপচাঁচিয়া","গাবতলী","কাহালু","নন্দীগ্রাম","সারিয়াকান্দি","শাজাহানপুর","শেরপুর","শিবগঞ্জ","সোনাতলা"],"জয়পুরহাট":["জয়পুরহাট সদর","আক্কেলপুর","কালাই","ক্ষেতলাল","পাঁচবিবি"],"নওগাঁ":["নওগাঁ সদর","আত্রাই","বদলগাছী","ধামইরহাট","মান্দা","মহাদেবপুর","নিয়ামতপুর","পত্নীতলা","পোরশা","রাণীনগর","সাপাহার"],"নাটোর":["নাটোর সদর","বাগাতিপাড়া","বড়াইগ্রাম","গুরুদাসপুর","লালপুর","সিংড়া"],"চাঁপাইনবাবগঞ্জ":["চাঁপাইনবাবগঞ্জ সদর","ভোলাহাট","গোমস্তাপুর","নাচোল","শিবগঞ্জ"],"পাবনা":["পাবনা সদর","আটঘরিয়া","বেড়া","ভাঙ্গুড়া","চাটমোহর","ফরিদপুর","ঈশ্বরদী","সাঁথিয়া","সুজানগর"],"সিরাজগঞ্জ":["সিরাজগঞ্জ সদর","বেলকুচি","চৌহালী","কামারখন্দ","কাজীপুর","রায়গঞ্জ","শাহজাদপুর","তাড়াশ","উল্লাপাড়া"]},
-  "খুলনা":{"খুলনা":["খুলনা সদর","বটিয়াঘাটা","দাকোপ","ডুমুরিয়া","দিঘলিয়া","কয়রা","পাইকগাছা","ফুলতলা","রূপসা","তেরখাদা"],"বাগেরহাট":["বাগেরহাট সদর","চিতলমারী","ফকিরহাট","কচুয়া","মোল্লাহাট","মোংলা","মোড়েলগঞ্জ","রামপাল","শরণখোলা"],"চুয়াডাঙ্গা":["চুয়াডাঙ্গা সদর","আলমডাঙ্গা","দামুড়হুদা","জীবননগর"],"যশোর":["যশোর সদর","অভয়নগর","বাঘারপাড়া","চৌগাছা","ঝিকরগাছা","কেশবপুর","মণিরামপুর","শার্শা"],"ঝিনাইদহ":["ঝিনাইদহ সদর","হরিণাকুণ্ডু","কালীগঞ্জ","কোটচাঁদপুর","মহেশপুর","শৈলকুপা"],"কুষ্টিয়া":["কুষ্টিয়া সদর","ভেড়ামারা","দৌলতপুর","খোকসা","কুমারখালী","মিরপুর"],"মাগুরা":["মাগুরা সদর","মোহাম্মদপুর","শালিখা","শ্রীপুর"],"মেহেরপুর":["মেহেরপুর সদর","গাংনী","মুজিবনগর"],"নড়াইল":["নড়াইল সদর","কালিয়া","লোহাগড়া"],"সাতক্ষীরা":["সাতক্ষীরা সদর","আশাশুনি","দেবহাটা","কলারোয়া","কালীগঞ্জ","শ্যামনগর","তালা"]},
-  "বরিশাল":{"বরিশাল":["বরিশাল সদর","আগৈলঝাড়া","বাবুগঞ্জ","বাকেরগঞ্জ","বানারীপাড়া","গৌরনদী","হিজলা","মেহেন্দিগঞ্জ","মুলাদী","উজিরপুর"],"বরগুনা":["বরগুনা সদর","আমতলী","বামনা","বেতাগী","পাথরঘাটা","তালতলী"],"ঝালকাঠি":["ঝালকাঠি সদর","কাঠালিয়া","নলছিটি","রাজাপুর"],"পটুয়াখালী":["পটুয়াখালী সদর","বাউফল","দশমিনা","দুমকি","গলাচিপা","কলাপাড়া","মির্জাগঞ্জ","রাঙ্গাবালী"],"পিরোজপুর":["পিরোজপুর সদর","ভাণ্ডারিয়া","কাউখালী","মঠবাড়িয়া","নাজিরপুর","নেছারাবাদ","জিয়ানগর"],"ভোলা":["ভোলা সদর","বোরহানউদ্দিন","চরফ্যাশন","দৌলতখান","লালমোহন","মনপুরা","তজুমদ্দিন"]},
-  "সিলেট":{"সিলেট":["সিলেট সদর","বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","কোম্পানীগঞ্জ","ফেঞ্চুগঞ্জ","গোলাপগঞ্জ","গোয়াইনঘাট","জৈন্তাপুর","কানাইঘাট","ওসমানী নগর","জকিগঞ্জ","দক্ষিণ সুরমা"],"মৌলভীবাজার":["মৌলভীবাজার সদর","বড়লেখা","জুড়ী","কমলগঞ্জ","কুলাউড়া","রাজনগর","শ্রীমঙ্গল"],"হবিগঞ্জ":["হবিগঞ্জ সদর","আজমিরীগঞ্জ","বাহুবল","বানিয়াচং","চুনারুঘাট","লাখাই","মাধবপুর","নবীগঞ্জ","শায়েস্তাগঞ্জ"],"সুনামগঞ্জ":["সুনামগঞ্জ সদর","বিশ্বম্ভরপুর","ছাতক","দেড়াই","ধর্মপাশা","দোয়ারাবাজার","জগন্নাথপুর","জামালগঞ্জ","সুল্লা","তাহিরপুর","মধ্যনগর"]},
-  "রংপুর":{"রংপুর":["রংপুর সদর","বদরগঞ্জ","গঙ্গাচড়া","কাউনিয়া","মিঠাপুকুর","পীরগাছা","পীরগঞ্জ","তারাগঞ্জ"],"গাইবান্ধা":["গাইবান্ধা সদর","ফুলছড়ি","গোবিন্দগঞ্জ","পলাশবাড়ী","সাদুল্লাপুর","সাঘাটা","সুন্দরগঞ্জ"],"কুড়িগ্রাম":["কুড়িগ্রাম সদর","ভূরুঙ্গামারী","চর রাজিবপুর","চিলমারী","ফুলবাড়ী","নাগেশ্বরী","রাজারহাট","রৌমারী","উলিপুর"],"লালমনিরহাট":["লালমনিরহাট সদর","আদিতমারী","হাতীবান্ধা","কালীগঞ্জ","পাটগ্রাম"],"নীলফামারী":["নীলফামারী সদর","ডিমলা","ডোমার","জলঢাকা","কিশোরগঞ্জ","সৈয়দপুর"],"পঞ্চগড়":["পঞ্চগড় সদর","আটোয়ারী","বোদা","দেবীগঞ্জ","তেঁতুলিয়া"],"ঠাকুরগাঁও":["ঠাকুরগাঁও সদর","বালিয়াডাঙ্গী","হরিপুর","পীরগঞ্জ","রানীশংকৈল"],"দিনাজপুর":["দিনাজপুর সদর","বিরামপুর","বীরগঞ্জ","বিরল","বোচাগঞ্জ","চিরিরবন্দর","ফুলবাড়ী","ঘোড়াঘাট","হাকিমপুর","কাহারোল","খানসামা","নবাবগঞ্জ","পার্বতীপুর"]},
-  "ময়মনসিংহ":{"ময়মনসিংহ":["ময়মনসিংহ সদর","ভালুকা","ধোবাউড়া","ফুলবাড়িয়া","গফরগাঁও","গৌরীপুর","হালুয়াঘাট","ঈশ্বরগঞ্জ","মুক্তাগাছা","নান্দাইল","ফুলপুর","তারাকান্দা","ত্রিশাল"],"জামালপুর":["জামালপুর সদর","বকশীগঞ্জ","দেওয়ানগঞ্জ","ইসলামপুর","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ী"],"নেত্রকোণা":["নেত্রকোণা সদর","আটপাড়া","বারহাট্টা","দুর্গাপুর","কলমাকান্দা","কেন্দুয়া","খালিয়াজুরী","মদন","মোহনগঞ্জ","পূর্বধলা"],"শেরপুর":["শেরপুর সদর","ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শ্রীবরদী"]}
-};
+  const REPO_OWNER = "facebookfack700-crypto";
+  const MAIN_PAGES = `https://${REPO_OWNER}.github.io/main/`;
+  const MAIN_CDN   = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/main@main/`;
+  const MAIN_RAW   = `https://raw.githubusercontent.com/${REPO_OWNER}/main/main/`;
+  const MANIKGANJ_SHA = "bf08693bb1ffce61aa00cc330db6a8dabec24853";
+  const TOTAL_DBS = 16;
 
-const BN_TO_EN = {"ঢাকা":"dhaka","গাজীপুর":"gazipur","কিশোরগঞ্জ":"kishoreganj","মানিকগঞ্জ":"manikganj","মুন্সিগঞ্জ":"munshiganj","নারায়ণগঞ্জ":"narayanganj","নরসিংদী":"narsingdi","ফরিদপুর":"faridpur","গোপালগঞ্জ":"gopalganj","মাদারীপুর":"madaripur","রাজবাড়ী":"rajbari","শরীয়তপুর":"shariatpur","টাঙ্গাইল":"tangail","চট্টগ্রাম":"chattogram","কক্সবাজার":"coxsbazar","কুমিল্লা":"cumilla","ব্রাহ্মণবাড়িয়া":"brahmanbaria","চাঁদপুর":"chandpur","ফেনী":"feni","লক্ষ্মীপুর":"lakshmipur","নোয়াখালী":"noakhali","খাগড়াছড়ি":"khagrachhari","রাঙ্গামাটি":"rangamati","বান্দরবান":"bandarban","রাজশাহী":"rajshahi","বগুড়া":"bogura","জয়পুরহাট":"joypurhat","নওগাঁ":"naogaon","নাটোর":"natore","চাঁপাইনবাবগঞ্জ":"chapainawabganj","পাবনা":"pabna","সিরাজগঞ্জ":"sirajganj","খুলনা":"khulna","বাগেরহাট":"bagerhat","চুয়াডাঙ্গা":"chuadanga","যশোর":"jashore","ঝিনাইদহ":"jhenaidah","কুষ্টিয়া":"kushtia","মাগুরা":"magura","মেহেরপুর":"meherpur","নড়াইল":"narail","সাতক্ষীরা":"satkhira","বরিশাল":"barishal","বরগুনা":"barguna","ঝালকাঠি":"jhalokati","পটুয়াখালী":"patuakhali","পিরোজপুর":"pirojpur","ভোলা":"bhola","সিলেট":"sylhet","মৌলভীবাজার":"moulvibazar","হবিগঞ্জ":"habiganj","সুনামগঞ্জ":"sunamganj","রংপুর":"rangpur","গাইবান্ধা":"gaibandha","কুড়িগ্রাম":"kurigram","লালমনিরহাট":"lalmonirhat","নীলফামারী":"nilphamari","পঞ্চগড়":"panchagarh","ঠাকুরগাঁও":"thakurgaon","দিনাজপুর":"dinajpur","ময়মনসিংহ":"mymensingh","জামালপুর":"jamalpur","নেত্রকোণা":"netrokona","শেরপুর":"sherpur"};
-const BD_SEATS = {"মানিকগঞ্জ":{"মানিকগঞ্জ-১":["দৌলতপুর","ঘিওর","শিবালয়"],"মানিকগঞ্জ-২":["সিংগাইর","হরিরামপুর","মানিকগঞ্জ সদর"],"মানিকগঞ্জ-৩":["মানিকগঞ্জ সদর","সাটুরিয়া"]}};
-const BUNDLED_UNIONS = {"মানিকগঞ্জ":{"দৌলতপুর":["চকমিরপুর","কলিয়া","বাচামারা","বাঘুটিয়া","জিয়নপুর","খলসী","ধামশ্বর","চরকাটারী"],"ঘিওর":["ঘিওর","নালী","পয়লা","বড়টিয়া","বানিয়াজুড়ী","বালিয়াখোড়া","সিংজুড়ী"],"শিবালয়":["উলাইল","তেওতা","শিবালয়","মহাদেবপুর","আরুয়া","উথলী","শিমুলিয়া"],"সিংগাইর":["সিংগাইর পৌরসভা","বায়রা","বলধারা","চান্দহর","চারিগ্রাম","ধল্লা","জয়মন্টপ","সায়েস্তা","তালেবপুর","জামশা","জামির্তা"],"হরিরামপুর":["আজিমনগর","বলড়া","বাল্লা","বয়ড়া","চালা","ধূলশুড়া","গালা","গোপীনাথপুর","হারুকান্দি","কাঞ্চনপুর","লেছড়াগঞ্জ","রামকৃষ্ণপুর","সুতালড়ী"],"মানিকগঞ্জ সদর":["মানিকগঞ্জ পৌরসভা","আটিগ্রাম","বেতিলা-মিতরা","ভাড়ারিয়া","দিঘী","গড়পাড়া","হাটিপাড়া","জাগীর","কৃষ্ণপুর","নবগ্রাম","পুটাইল"],"সাটুরিয়া":["বালিয়াটি","বরাইদ","দড়গ্রাম","ধানকোড়া","দিঘুলিয়া","ফকুরহাটি","হরগজ","সাটুরিয়া","তিল্লী"]}};
-
-const DIS_TO_DIV = {};
-Object.entries(BD_DATA).forEach(([div, map]) => Object.keys(map).forEach(d => DIS_TO_DIV[d] = div));
-const ALL_DISTRICTS = Object.keys(DIS_TO_DIV);
-
-const $ = id => document.getElementById(id);
-const bnD = "০১২৩৪৫৬৭৮৯";
-const toBn = s => String(s).replace(/\d/g, d => bnD[d]);
-const toEn = s => String(s || "").replace(/[০-৯]/g, d => bnD.indexOf(d));
-const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const norm = s => toEn(String(s || "").toLowerCase()).replace(/[^\u0980-\u09FFa-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-const normP = s => norm(s).replace(/উপজেলা|থানা|ইউনিয়ন|ইউনিয়ন|পৌরসভা|সদর$/g, "").trim();
-
-const state = {
-  rows: [], keySet: new Set(), upMap: {}, unions: JSON.parse(JSON.stringify(BUNDLED_UNIONS)),
-  unionStatus: "স্থানীয় ইউনিয়ন ডাটা চালু", hasSearched: false, matches: [], shown: 50,
-  loading: false, token: 0, lastAuto: 0, logs: [], manifests: {}, cachedCount: 0,
-  saved: JSON.parse(localStorage.getItem("sv_saved") || "[]"),
-  history: JSON.parse(localStorage.getItem("sv_hist") || "[]")
-};
-
-function toast(msg) {
-  const el = $("toast"); el.textContent = msg; el.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000);
-}
-function log(msg, isErr = false) {
-  state.logs.unshift({ t: new Date().toLocaleTimeString("bn-BD"), msg, isErr });
-  if (state.logs.length > 120) state.logs.pop();
-  const ec = state.logs.filter(x => x.isErr).length;
-  $("errBadge").textContent = toBn(Math.min(ec, 99));
-  $("errBadge").classList.toggle("show", ec > 0);
-  $("drErrCnt").textContent = toBn(ec);
-}
-function setStatus(txt, busy = false) { $("stTxt").textContent = txt; $("stDot").classList.toggle("busy", !!busy); }
-function updateCounts() {
-  $("loadedPill").textContent = `${toBn(state.rows.length)} ভোটার লোড`;
-  $("drSavedCnt").textContent = toBn(state.saved.length);
-  $("drHistCnt").textContent = toBn(state.history.length);
-  $("drCachedCnt").textContent = `${toBn(state.cachedCount)}টি`;
-}
-
-// Live Clock (English + Bangla + Hijri)
-const BN_DAYS = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
-const BN_MONTHS = ["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
-function tickClock() {
-  const now = new Date();
-  let h = now.getHours(); const ap = h >= 12 ? "PM" : "AM";
-  const ph = h < 5 ? "রাত" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
-  const h12 = String(h % 12 || 12).padStart(2, "0"), m = String(now.getMinutes()).padStart(2, "0"), s = String(now.getSeconds()).padStart(2, "0");
-  $("clkTime").textContent = `${toBn(h12)}:${toBn(m)}`; $("clkSec").textContent = toBn(s);
-  $("clkAp").textContent = ap; $("clkPh").textContent = ph; $("clkDay").textContent = BN_DAYS[now.getDay()];
-  $("clkEn").textContent = now.toLocaleDateString("bn-BD", { day: "numeric", month: "short", year: "numeric" });
-  const dayStart = new Date(now.getFullYear(), 3, 14);
-  const diffDays = Math.floor((now - dayStart) / 86400000);
-  const bnYear = diffDays >= 0 ? now.getFullYear() - 593 : now.getFullYear() - 594;
-  const doy = ((diffDays % 365) + 365) % 365;
-  const bm = Math.min(11, Math.floor(doy / 30.44)), bd = (doy % 30) + 1;
-  $("clkBn").textContent = `${toBn(bd)} ${BN_MONTHS[bm]} ${toBn(bnYear)}`;
-  try { $("clkHj").textContent = new Intl.DateTimeFormat("bn-BD-u-ca-islamic", { day: "numeric", month: "short", year: "numeric" }).format(now); }
-  catch { $("clkHj").textContent = ""; }
-}
-tickClock(); setInterval(tickClock, 1000);
-
-// IndexedDB Fast Cache
-function openDB() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open("ShadowVoterEmerald2027", 1);
-    r.onupgradeneeded = e => { if (!e.target.result.objectStoreNames.contains("districts")) e.target.result.createObjectStore("districts", { keyPath: "district" }); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
-  });
-}
-async function saveCache(district, rows, upMap, manifest) {
-  try { const db = await openDB(); await new Promise((res, rej) => { const tx = db.transaction("districts", "readwrite"); tx.objectStore("districts").put({ district, rows, upMap, manifest, savedAt: Date.now() }); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-  catch (e) { log(`ক্যাশ ত্রুটি (${district}): ${e.message}`, true); }
-}
-async function getCache(district) {
-  try { const db = await openDB(); return await new Promise(res => { const r = db.transaction("districts").objectStore("districts").get(district); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); }
-  catch { return null; }
-}
-async function getAllCaches() {
-  try { const db = await openDB(); return await new Promise(res => { const r = db.transaction("districts").objectStore("districts").getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }); }
-  catch { return []; }
-}
-
-// Fast Fetch with Mirror Fallback
-async function fetchFast(primary, mirror = null, timeout = 18000, retries = 2) {
-  const list = [[primary, false]]; if (mirror && mirror !== primary) list.push([mirror, true]);
-  let err = { url: primary, status: 0, msg: "নেটওয়ার্ক ত্রুটি", is404: false };
-  for (const [url, isM] of list) {
-    for (let i = 1; i <= retries; i++) {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), timeout);
-      try {
-        const resp = await fetch(url, { signal: c.signal, cache: "no-store" }); clearTimeout(t);
-        if (resp.ok) { const text = await resp.text(); if (text.trim()) return { ok: true, text, url, isM }; err = { url, status: resp.status, msg: "খালি রেসপন্স", is404: false }; break; }
-        if (resp.status === 404) { err = { url, status: 404, msg: "404", is404: true }; break; }
-        err = { url, status: resp.status, msg: `HTTP ${resp.status}`, is404: false };
-        if (resp.status !== 429 && resp.status < 500) break;
-      } catch (e) { clearTimeout(t); err = { url, status: 0, msg: e.name === "AbortError" ? "টাইমআউট" : e.message, is404: false }; }
-      if (i < retries) await new Promise(r => setTimeout(r, 220 * i));
-    }
-  }
-  return { ok: false, ...err };
-}
-
-// Silent 404-safe bd_unions.js Loader
-async function loadUnions() {
-  const urls = [];
-  if (location.protocol === "http:" || location.protocol === "https:") urls.push("./bd_unions.js");
-  urls.push(`${MAIN_PAGES}bd_unions.js`, `${MAIN_RAW}bd_unions.js`);
-  let ok = false, only404 = true, lastMsg = "";
-  for (const u of urls) {
-    const r = await fetchFast(u, null, 9000, 1);
-    if (r.ok) {
-      try {
-        const p = JSON.parse(r.text.trim().replace(/^\s*(?:window\.BD_UNIONS\s*=|(?:const|let|var)\s+BD_UNIONS\s*=)\s*/, "").replace(/;+\s*$/, ""));
-        Object.entries(p).forEach(([dis, m]) => { if (!state.unions[dis]) state.unions[dis] = {}; Object.entries(m).forEach(([up, arr]) => { if (Array.isArray(arr)) state.unions[dis][up] = [...new Set([...(state.unions[dis][up] || []), ...arr])]; }); });
-        ok = true; state.unionStatus = "রিমোট bd_unions.js লোড সফল"; $("unionWarn").classList.remove("show"); break;
-      } catch (e) { only404 = false; lastMsg = e.message; }
-    } else if (!r.is404) { only404 = false; lastMsg = r.msg; }
-  }
-  if (!ok) {
-    if (only404) { state.unionStatus = "স্থানীয় ইউনিয়ন ডাটা চালু (জেলা লোডে স্বয়ংক্রিয় যুক্ত হবে)"; $("unionWarn").classList.remove("show"); }
-    else { state.unionStatus = `রিমোট ইউনিয়ন ত্রুটি (${lastMsg}) — স্থানীয় চালু`; $("unionWarnTxt").textContent = state.unionStatus; $("unionWarn").classList.add("show"); log(state.unionStatus, true); }
-  }
-  fillUnions();
-}
-
-// Ultra-fast Row Normalization & Decoding
-function splitAddr(addr) {
-  const parts = String(addr || "").split(",").map(s => s.trim()).filter(Boolean);
-  const n = parts.length;
-  if (n >= 4) return { v: parts.slice(0, n - 3).join(", "), un: parts[n - 3], up: parts[n - 2], d: parts[n - 1] };
-  if (n === 3) return { v: parts[0], un: "", up: parts[1], d: parts[2] };
-  if (n === 2) return { v: parts[0], un: "", up: parts[1], d: "" };
-  return { v: addr || "", un: "", up: "", d: "" };
-}
-function mkRow(o, srcId, dFb, divFb) {
-  const addr = String(o.address || ""), loc = splitAddr(addr);
-  const gr = String(o.gender || "").toLowerCase();
-  const gender = gr === "female" ? "মহিলা" : gr === "male" ? "পুরুষ" : (o.gender || "");
-  const name = String(o.name || "").trim(), voterNo = String(o.voterNo || o.voter_no || "").trim();
-  const father = String(o.father || "").trim(), mother = String(o.mother || "").trim();
-  const dob = String(o.dob || "").trim(), birthYear = String(o.birthYear || o.birth_year || "").trim();
-  const upazila = String(o.upazila || loc.up || "").trim(), union = String(o.union || loc.un || "").trim();
-  const district = String(o.district || loc.d || dFb || "").trim(), ward = String(o.ward || "").trim();
-  const nameEn = String(o.nameEn || "").trim(), fatherEn = String(o.fatherEn || "").trim(), motherEn = String(o.motherEn || "").trim();
-  const r = {
-    areaCode: o.areaCode || "", gender, serial: o.serial || "", name, voterNo, father, mother,
-    occupation: o.occupation || "", dob, birthYear, age: String(o.age || "").trim(),
-    address: addr, village: String(o.village || loc.v || "").trim(), union, upazila, district, division: divFb || "",
-    ward, nameEn, fatherEn, motherEn, srcId,
-    k: `${toEn(voterNo)}|${norm(name)}|${norm(father)}|${toEn(dob)}`,
-    nN: norm(name + " " + nameEn), nF: norm(father + " " + fatherEn), nM: norm(mother + " " + motherEn),
-    nU: normP(upazila), nUn: normP(union), nA: norm(loc.v + " " + addr),
-    nW: toEn(ward).replace(/^0+/, ""), nD: toEn(dob + " " + birthYear), nV: toEn(voterNo)
+  const BD_DATA = {
+    "ঢাকা":{"ঢাকা":["ধামরাই","দোহার","কেরানীগঞ্জ","নবাবগঞ্জ","সাভার"],"গাজীপুর":["গাজীপুর সদর","কালিয়াকৈর","কালীগঞ্জ","কাপাসিয়া","শ্রীপুর"],"কিশোরগঞ্জ":["কিশোরগঞ্জ সদর","অষ্টগ্রাম","বাজিতপুর","ভৈরব","হোসেনপুর","ইটনা","করিমগঞ্জ","কটিয়াদী","কুলিয়ারচর","মিঠামইন","নিকলী","পাকুন্দিয়া","তাড়াইল"],"মানিকগঞ্জ":["মানিকগঞ্জ সদর","দৌলতপুর","ঘিওর","হরিরামপুর","সাটুরিয়া","শিবালয়","সিংগাইর"],"মুন্সিগঞ্জ":["মুন্সিগঞ্জ সদর","গজারিয়া","লৌহজং","সিরাজদিখান","শ্রীনগর","টংগীবাড়ী"],"নারায়ণগঞ্জ":["নারায়ণগঞ্জ সদর","আড়াইহাজার","বন্দর","রূপগঞ্জ","সোনারগাঁ"],"নরসিংদী":["নরসিংদী সদর","বেলাবো","মনোহরদী","পলাশ","রায়পুরা","শিবপুর"],"টাঙ্গাইল":["টাঙ্গাইল সদর","বাসাইল","ভূঞাপুর","দেলদুয়ার","ধনবাড়ী","ঘাটাইল","গোপালপুর","কালিহাতী","মধুপুর","মির্জাপুর","নাগরপুর","সখিপুর"],"ফরিদপুর":["ফরিদপুর সদর","আলফাডাঙ্গা","ভাঙ্গা","বোয়ালমারী","চরভদ্রাসন","মধুখালী","নগরকান্দা","সদরপুর","সালথা"],"গোপালগঞ্জ":["গোপালগঞ্জ সদর","কাশিয়ানী","কোটালীপাড়া","মুকসুদপুর","টুঙ্গিপাড়া"],"মাদারীপুর":["মাদারীপুর সদর","কালকিনি","রাজৈর","শিবচর"],"রাজবাড়ী":["রাজবাড়ী সদর","বালিয়াকান্দি","গোয়ালন্দ","পাংশা"],"শরীয়তপুর":["শরীয়তপুর সদর","ভেদরগঞ্জ","ডামুড্যা","গোসাইরহাট","নড়িয়া","জাজিরা"]},
+    "চট্টগ্রাম":{"চট্টগ্রাম":["চট্টগ্রাম","আনোয়ারা","বাঁশখালী","বোয়ালখালী","চন্দনাইশ","ফটিকছড়ি","হাটহাজারী","কর্ণফুলী","লোহাগাড়া","মীরসরাই","পটিয়া","রাঙ্গুনিয়া","রাউজান","সন্দ্বীপ","সাতকানিয়া","সীতাকুণ্ড"],"কক্সবাজার":["কক্সবাজার সদর","চকরিয়া","কুতুবদিয়া","মহেশখালী","রামু","টেকনাফ","উখিয়া","পেকুয়া"],"কুমিল্লা":["কুমিল্লা সদর","আদর্শ সদর","বরুড়া","ব্রাহ্মণপাড়া","বুড়িচং","চান্দিনা","চৌদ্দগ্রাম","দাউদকান্দি","দেবিদ্বার","হোমনা","লাকসাম","মনোহরগঞ্জ","মেঘনা","মুরাদনগর","নাঙ্গলকোট","তিতাস","সদর দক্ষিণ"],"ব্রাহ্মণবাড়িয়া":["ব্রাহ্মণবাড়িয়া সদর","আখাউড়া","আশুগঞ্জ","বাঞ্ছারামপুর","কসবা","নবীনগর","নাসিরনগর","সরাইল"],"চাঁদপুর":["চাঁদপুর সদর","ফরিদগঞ্জ","হাইমচর","হাজীগঞ্জ","কচুয়া","মতলব দক্ষিণ","মতলব উত্তর","শাহরাস্তি"],"ফেনী":["ফেনী সদর","ছাগলনাইয়া","দাগনভূঁইয়া","পরশুরাম","সোনাগাজী","ফুলগাজী"],"লক্ষ্মীপুর":["লক্ষ্মীপুর সদর","কমলনগর","রায়পুর","রামগঞ্জ","রামগতি"],"নোয়াখালী":["নোয়াখালী সদর","বেগমগঞ্জ","চাটখিল","কোম্পানীগঞ্জ","হাতিয়া","কবিরহাট","সেনবাগ","সোনাইমুড়ী","সুবর্ণচর"],"খাগড়াছড়ি":["খাগড়াছড়ি সদর","দীঘিনালা","গুইমারা","লক্ষ্মীছড়ি","মহালছড়ি","মানিকছড়ি","মাটিরাঙ্গা","পানছড়ি","রামগড়"],"রাঙ্গামাটি":["রাঙ্গামাটি সদর","বাঘাইছড়ি","বরকল","জুরাইছড়ি","কাপ্তাই","লংগদু","নানিয়ারচর","রাজস্থলী","বিলাইছড়ি","কাউখালী"],"বান্দরবান":["বান্দরবান সদর","আলীকদম","লামা","নাইক্ষ্যংছড়ি","রোয়াংছড়ি","রুমা","থানচি"]},
+    "রাজশাহী":{"রাজশাহী":["রাজশাহী সদর","বাঘা","বাগমারা","চারঘাট","দুর্গাপুর","গোদাগাড়ী","মোহনপুর","পবা","পুঠিয়া","তানোর"],"বগুড়া":["বগুড়া সদর","আদমদীঘি","ধুনট","ধূপচাঁচিয়া","গাবতলী","কাহালু","নন্দীগ্রাম","সারিয়াকান্দি","শাজাহানপুর","শেরপুর","শিবগঞ্জ","সোনাতলা"],"জয়পুরহাট":["জয়পুরহাট সদর","আক্কেলপুর","কালাই","ক্ষেতলাল","পাঁচবিবি"],"নওগাঁ":["নওগাঁ সদর","আত্রাই","বদলগাছী","ধামইরহাট","মান্দা","মহাদেবপুর","নিয়ামতপুর","পত্নীতলা","পোরশা","রাণীনগর","সাপাহার"],"নাটোর":["নাটোর সদর","বাগাতিপাড়া","বড়াইগ্রাম","গুরুদাসপুর","লালপুর","সিংড়া"],"চাঁপাইনবাবগঞ্জ":["চাঁপাইনবাবগঞ্জ সদর","ভোলাহাট","গোমস্তাপুর","নাচোল","শিবগঞ্জ"],"পাবনা":["পাবনা সদর","আটঘরিয়া","বেড়া","ভাঙ্গুড়া","চাটমোহর","ফরিদপুর","ঈশ্বরদী","সাঁথিয়া","সুজানগর"],"সিরাজগঞ্জ":["সিরাজগঞ্জ সদর","বেলকুচি","চৌহালী","কামারখন্দ","কাজীপুর","রায়গঞ্জ","শাহজাদপুর","তাড়াশ","উল্লাপাড়া"]},
+    "খুলনা":{"খুলনা":["খুলনা সদর","বটিয়াঘাটা","দাকোপ","ডুমুরিয়া","দিঘলিয়া","কয়রা","পাইকগাছা","ফুলতলা","রূপসা","তেরখাদা"],"বাগেরহাট":["বাগেরহাট সদর","চিতলমারী","ফকিরহাট","কচুয়া","মোল্লাহাট","মোংলা","মোড়েলগঞ্জ","রামপাল","শরণখোলা"],"চুয়াডাঙ্গা":["চুয়াডাঙ্গা সদর","আলমডাঙ্গা","দামুড়হুদা","জীবননগর"],"যশোর":["যশোর সদর","অভয়নগর","বাঘারপাড়া","চৌগাছা","ঝিকরগাছা","কেশবপুর","মণিরামপুর","শার্শা"],"ঝিনাইদহ":["ঝিনাইদহ সদর","হরিণাকুণ্ডু","কালীগঞ্জ","কোটচাঁদপুর","মহেশপুর","শৈলকুপা"],"কুষ্টিয়া":["কুষ্টিয়া সদর","ভেড়ামারা","দৌলতপুর","খোকসা","কুমারখালী","মিরপুর"],"মাগুরা":["মাগুরা সদর","মোহাম্মদপুর","শালিখা","শ্রীপুর"],"মেহেরপুর":["মেহেরপুর সদর","গাংনী","মুজিবনগর"],"নড়াইল":["নড়াইল সদর","কালিয়া","লোহাগড়া"],"সাতক্ষীরা":["সাতক্ষীরা সদর","আশাশুনি","দেবহাটা","কলারোয়া","কালীগঞ্জ","শ্যামনগর","তালা"]},
+    "বরিশাল":{"বরিশাল":["বরিশাল সদর","আগৈলঝাড়া","বাবুগঞ্জ","বাকেরগঞ্জ","বানারীপাড়া","গৌরনদী","হিজলা","মেহেন্দিগঞ্জ","মুলাদী","উজিরপুর"],"বরগুনা":["বরগুনা সদর","আমতলী","বামনা","বেতাগী","পাথরঘাটা","তালতলী"],"ঝালকাঠি":["ঝালকাঠি সদর","কাঠালিয়া","নলছিটি","রাজাপুর"],"পটুয়াখালী":["পটুয়াখালী সদর","বাউফল","দশমিনা","দুমকি","গলাচিপা","কলাপাড়া","মির্জাগঞ্জ","রাঙ্গাবালী"],"পিরোজপুর":["পিরোজপুর সদর","ভাণ্ডারিয়া","কাউখালী","মঠবাড়িয়া","নাজিরপুর","নেছারাবাদ","জিয়ানগর"],"ভোলা":["ভোলা সদর","বোরহানউদ্দিন","চরফ্যাশন","দৌলতখান","লালমোহন","মনপুরা","তজুমদ্দিন"]},
+    "সিলেট":{"সিলেট":["সিলেট সদর","বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","কোম্পানীগঞ্জ","ফেঞ্চুগঞ্জ","গোলাপগঞ্জ","গোয়াইনঘাট","জৈন্তাপুর","কানাইঘাট","ওসমানী নগর","জকিগঞ্জ","দক্ষিণ সুরমা"],"মৌলভীবাজার":["মৌলভীবাজার সদর","বড়লেখা","জুড়ী","কমলগঞ্জ","কুলাউড়া","রাজনগর","শ্রীমঙ্গল"],"হবিগঞ্জ":["হবিগঞ্জ সদর","আজমিরীগঞ্জ","বাহুবল","বানিয়াচং","চুনারুঘাট","লাখাই","মাধবপুর","নবীগঞ্জ","শায়েস্তাগঞ্জ"],"সুনামগঞ্জ":["সুনামগঞ্জ সদর","বিশ্বম্ভরপুর","ছাতক","দেড়াই","ধর্মপাশা","দোয়ারাবাজার","জগন্নাথপুর","জামালগঞ্জ","সুল্লা","তাহিরপুর","মধ্যনগর"]},
+    "রংপুর":{"রংপুর":["রংপুর সদর","বদরগঞ্জ","গঙ্গাচড়া","কাউনিয়া","মিঠাপুকুর","পীরগাছা","পীরগঞ্জ","তারাগঞ্জ"],"গাইবান্ধা":["গাইবান্ধা সদর","ফুলছড়ি","গোবিন্দগঞ্জ","পলাশবাড়ী","সাদুল্লাপুর","সাঘাটা","সুন্দরগঞ্জ"],"কুড়িগ্রাম":["কুড়িগ্রাম সদর","ভূরুঙ্গামারী","চর রাজিবপুর","চিলমারী","ফুলবাড়ী","নাগেশ্বরী","রাজারহাট","রৌমারী","উলিপুর"],"লালমনিরহাট":["লালমনিরহাট সদর","আদিতমারী","হাতীবান্ধা","কালীগঞ্জ","পাটগ্রাম"],"নীলফামারী":["নীলফামারী সদর","ডিমলা","ডোমার","জলঢাকা","কিশোরগঞ্জ","সৈয়দপুর"],"পঞ্চগড়":["পঞ্চগড় সদর","আটোয়ারী","বোদা","দেবীগঞ্জ","তেঁতুলিয়া"],"ঠাকুরগাঁও":["ঠাকুরগাঁও সদর","বালিয়াডাঙ্গী","হরিপুর","পীরগঞ্জ","রানীশংকৈল"],"দিনাজপুর":["দিনাজপুর সদর","বিরামপুর","বীরগঞ্জ","বিরল","বোচাগঞ্জ","চিরিরবন্দর","ফুলবাড়ী","ঘোড়াঘাট","হাকিমপুর","কাহারোল","খানসামা","নবাবগঞ্জ","পার্বতীপুর"]},
+    "ময়মনসিংহ":{"ময়মনসিংহ":["ময়মনসিংহ সদর","ভালুকা","ধোবাউড়া","ফুলবাড়িয়া","গফরগাঁও","গৌরীপুর","হালুয়াঘাট","ঈশ্বরগঞ্জ","মুক্তাগাছা","নান্দাইল","ফুলপুর","তারাকান্দা","ত্রিশাল"],"জামালপুর":["জামালপুর সদর","বকশীগঞ্জ","দেওয়ানগঞ্জ","ইসলামপুর","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ী"],"নেত্রকোণা":["নেত্রকোণা সদর","আটপাড়া","বারহাট্টা","দুর্গাপুর","কলমাকান্দা","কেন্দুয়া","খালিয়াজুরী","মদন","মোহনগঞ্জ","পূর্বধলা"],"শেরপুর":["শেরপুর সদর","ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শ্রীবরদী"]}
   };
-  return r;
-}
-function rowArr(a, srcId, dFb, divFb) {
-  if (!Array.isArray(a) || a.length < 10) return null;
-  let addr = a.length >= 16 && String(a[11] || "").includes(",") ? String(a[11]) : "";
-  if (!addr) for (let k = 8; k < Math.min(a.length, 14); k++) if (String(a[k] || "").includes(",")) { addr = String(a[k]); break; }
-  const w = a.length >= 16;
-  return mkRow({ areaCode: a[0], gender: a[1], serial: a[2], name: a[3], voterNo: a[4], father: a[5], mother: a[6], occupation: w ? a[7] : "", dob: a[w ? 8 : 7], birthYear: a[w ? 9 : 8], age: a[w ? 10 : 9], address: addr, ward: a[w ? 12 : 2], nameEn: a[w ? 13 : 10], fatherEn: a[w ? 14 : 11], motherEn: a[w ? 15 : 12] }, srcId, dFb, divFb);
-}
-function decode(text, srcId, dFb, divFb) {
-  const t = text.trim(), rows = [], hint = { chunks: [], total: null };
-  const walk = d => {
-    if (Array.isArray(d)) { for (let i = 0; i < d.length; i++) { const x = d[i]; if (Array.isArray(x)) { const r = rowArr(x, srcId, dFb, divFb); if (r) rows.push(r); } else if (x && typeof x === "object") { if (x.name || x.voterNo || x.voter_no) rows.push(mkRow(x, srcId, dFb, divFb)); else Object.values(x).forEach(walk); } } }
-    else if (d && typeof d === "object") {
-      const tc = d.totalChunks || d.total_chunks || d.chunkCount || d.chunk_count;
-      if (Number(tc) > 0) hint.total = Math.max(hint.total || 0, Number(tc));
-      if (Array.isArray(d.chunks)) d.chunks.forEach(c => hint.chunks.push(String(typeof c === "object" ? (c.file || c.path || c.name) : c)));
-      if (Array.isArray(d.files)) d.files.forEach(c => hint.chunks.push(String(c)));
-      Object.entries(d).forEach(([k, v]) => { if (k !== "chunks" && k !== "files" && k !== "prefixes" && (Array.isArray(v) || (v && typeof v === "object"))) walk(v); });
+  const BN_TO_EN = {
+    "ঢাকা":"dhaka","গাজীপুর":"gazipur","কিশোরগঞ্জ":"kishoreganj","মানিকগঞ্জ":"manikganj","মুন্সিগঞ্জ":"munshiganj","নারায়ণগঞ্জ":"narayanganj","নরসিংদী":"narsingdi","ফরিদপুর":"faridpur","গোপালগঞ্জ":"gopalganj","মাদারীপুর":"madaripur","রাজবাড়ী":"rajbari","শরীয়তপুর":"shariatpur","টাঙ্গাইল":"tangail",
+    "চট্টগ্রাম":"chattogram","কক্সবাজার":"coxsbazar","কুমিল্লা":"cumilla","ব্রাহ্মণবাড়িয়া":"brahmanbaria","চাঁদপুর":"chandpur","ফেনী":"feni","লক্ষ্মীপুর":"lakshmipur","নোয়াখালী":"noakhali","খাগড়াছড়ি":"khagrachhari","রাঙ্গামাটি":"rangamati","বান্দরবান":"bandarban",
+    "রাজশাহী":"rajshahi","বগুড়া":"bogura","জয়পুরহাট":"joypurhat","নওগাঁ":"naogaon","নাটোর":"natore","চাঁপাইনবাবগঞ্জ":"chapainawabganj","পাবনা":"pabna","সিরাজগঞ্জ":"sirajganj",
+    "খুলনা":"khulna","বাগেরহাট":"bagerhat","চুয়াডাঙ্গা":"chuadanga","যশোর":"jashore","ঝিনাইদহ":"jhenaidah","কুষ্টিয়া":"kushtia","মাগুরা":"magura","মেহেরপুর":"meherpur","নড়াইল":"narail","সাতক্ষীরা":"satkhira",
+    "বরিশাল":"barishal","বরগুনা":"barguna","ঝালকাঠি":"jhalokati","পটুয়াখালী":"patuakhali","পিরোজপুর":"pirojpur","ভোলা":"bhola",
+    "সিলেট":"sylhet","মৌলভীবাজার":"moulvibazar","হবিগঞ্জ":"habiganj","সুনামগঞ্জ":"sunamganj",
+    "রংপুর":"rangpur","গাইবান্ধা":"gaibandha","কুড়িগ্রাম":"kurigram","লালমনিরহাট":"lalmonirhat","নীলফামারী":"nilphamari","পঞ্চগড়":"panchagarh","ঠাকুরগাঁও":"thakurgaon","দিনাজপুর":"dinajpur",
+    "ময়মনসিংহ":"mymensingh","জামালপুর":"jamalpur","নেত্রকোণা":"netrokona","শেরপুর":"sherpur"
+  };
+  const BD_SEATS = {
+    "মানিকগঞ্জ":{"মানিকগঞ্জ-১":["দৌলতপুর","ঘিওর","শিবালয়"],"মানিকগঞ্জ-২":["সিংগাইর","হরিরামপুর","মানিকগঞ্জ সদর"],"মানিকগঞ্জ-৩":["মানিকগঞ্জ সদর","সাটুরিয়া"]}
+  };
+  const BUNDLED_UNIONS = {
+    "মানিকগঞ্জ":{
+      "দৌলতপুর":["চকমিরপুর","কলিয়া","বাচামারা","বাঘুটিয়া","জিয়নপুর","খলসী","ধামশ্বর","চরকাটারী"],
+      "ঘিওর":["ঘিওর","নালী","পয়লা","বড়টিয়া","বানিয়াজুড়ী","বালিয়াখোড়া","সিংজুড়ী"],
+      "শিবালয়":["উলাইল","তেওতা","শিবালয়","মহাদেবপুর","আরুয়া","উথলী","শিমুলিয়া"],
+      "সিংগাইর":["সিংগাইর পৌরসভা","বায়রা","বলধারা","চান্দহর","চারিগ্রাম","ধল্লা","জয়মন্টপ","সায়েস্তা","তালেবপুর","জামশা","জামির্তা"],
+      "হরিরামপুর":["আজিমনগর","বলড়া","বাল্লা","বয়ড়া","চালা","ধূলশুড়া","গালা","গোপীনাথপুর","হারুকান্দি","কাঞ্চনপুর","লেছড়াগঞ্জ","রামকৃষ্ণপুর","সুতালড়ী"],
+      "মানিকগঞ্জ সদর":["মানিকগঞ্জ পৌরসভা","আটিগ্রাম","বেতিলা-মিতরা","ভাড়ারিয়া","দিঘী","গড়পাড়া","হাটিপাড়া","জাগীর","কৃষ্ণপুর","নবগ্রাম","পুটাইল"],
+      "সাটুরিয়া":["বালিয়াটি","বরাইদ","দড়গ্রাম","ধানকোড়া","দিঘুলিয়া","ফকুরহাটি","হরগজ","সাটুরিয়া","তিল্লী"]
     }
   };
-  if (t.includes("window.__chunk")) {
-    const re = /window\.__chunk\s*\[\s*["']?([^\]"']+)["']?\s*\]\s*=\s*["']([A-Za-z0-9+/=\s]+)["']/g;
-    let m;
-    while ((m = re.exec(t)) !== null) {
-      const raw = atob(m[2].replace(/\s+/g, "")), len = raw.length, u8 = new Uint8Array(len);
-      for (let i = 0; i < len; i++) u8[i] = raw.charCodeAt(i);
-      let str; try { str = pako.inflate(u8, { to: "string" }); } catch { str = pako.inflateRaw(u8, { to: "string" }); }
-      try { walk(JSON.parse(str)); } catch {}
+  const DIS_TO_DIV = {};
+  for (const [dv, ds] of Object.entries(BD_DATA)) for (const d of Object.keys(ds)) DIS_TO_DIV[d] = dv;
+
+  const state = {
+    district: "", rows: [], seenKeys: new Set(), unions: structuredClone(BUNDLED_UNIONS),
+    hasSearched: false, loading: false, results: [], shownCount: 30,
+    errors: [], unionStatus: "স্থানীয় ইউনিয়ন ডাটা চালু (জেলা লোডে স্বয়ংক্রিয় যুক্ত হবে)",
+    loadToken: 0, autoSearchTimer: null, saved: JSON.parse(localStorage.getItem("sv_saved_2027") || "[]")
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const bnDigits = "০১২৩৪৫৬৭৮৯";
+  const toBnNum = v => String(v ?? "").replace(/\d/g, d => bnDigits[+d]);
+  const toEnNum = v => String(v ?? "").replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+
+  function toast(msg){
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  /* ===== Normalization + Phonetic + Fuzzy Matching ===== */
+  function normBn(s){
+    if (!s) return "";
+    return toEnNum(String(s))
+      .replace(/য\u09BC/g,"য়").replace(/ড\u09BC/g,"ড়").replace(/ঢ\u09BC/g,"ঢ়")
+      .replace(/[\u200C\u200D]/g,"")
+      .replace(/[.,;:!?'"()\[\]{}\-_/\\।]+/g," ")
+      .replace(/\s+/g," ").trim().toLowerCase();
+  }
+  const HONORIFIC = /^(মোঃ|মো:|মো\.|মোহাম্মদ|মুহাম্মদ|মুহম্মদ|মোছাঃ|মোছা:|মোসাঃ|মোসা:|শেখ|সৈয়দ|মীর|কাজী|md\.?|mohammad|muhammad|mohd\.?|mst\.?|mrs\.?|mr\.?)\s+/i;
+  function phoneticBn(s){
+    let o = normBn(s);
+    if (!o) return "";
+    o = o.replace(HONORIFIC,"").replace(HONORIFIC,"").trim();
+    return o
+      .replace(/[ীৃ]/g,"ি").replace(/ূ/g,"ু").replace(/ৈ/g,"ে").replace(/ৌ/g,"ো")
+      .replace(/[শষ]/g,"স").replace(/ণ/g,"ন").replace(/[ড়ঢ়]/g,"র").replace(/য়/g,"য")
+      .replace(/ৎ/g,"ত").replace(/ঙ/g,"ং").replace(/[ঁঃ]/g,"")
+      .replace(/\s+/g," ").trim();
+  }
+  function levenshtein(a, b, maxD){
+    if (a === b) return 0;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > maxD) return maxD + 1;
+    let prev = new Array(lb + 1), curr = new Array(lb + 1);
+    for (let j = 0; j <= lb; j++) prev[j] = j;
+    for (let i = 1; i <= la; i++) {
+      curr[0] = i; let rowMin = i;
+      for (let j = 1; j <= lb; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        if (curr[j] < rowMin) rowMin = curr[j];
+      }
+      if (rowMin > maxD) return maxD + 1;
+      [prev, curr] = [curr, prev];
     }
-    return { rows, hint };
+    return prev[lb];
   }
-  try { walk(JSON.parse(t.replace(/^\s*(?:window\.[\w$._]+\s*=|(?:const|let|var)\s+\w+\s*=|export\s+default)\s*/, "").replace(/;+\s*$/, ""))); } catch {}
-  return { rows, hint };
-}
+  function matchField(rawTarget, phTarget, rawQ, phQ){
+    if (!rawQ) return {ok:true, exact:false, fuzzy:false, score:0};
+    if (!rawTarget) return {ok:false, exact:false, fuzzy:false, score:0};
+    if (rawTarget === rawQ) return {ok:true, exact:true, fuzzy:false, score:100};
+    if (rawTarget.includes(rawQ)) return {ok:true, exact:true, fuzzy:false, score:80};
+    if (phQ && phTarget && phTarget.includes(phQ)) return {ok:true, exact:false, fuzzy:true, score:70};
+    const qToks = phQ.split(" ").filter(Boolean);
+    const tToks = phTarget.split(" ").filter(Boolean);
+    if (!qToks.length || !tToks.length) return {ok:false, exact:false, fuzzy:false, score:0};
+    let matched = 0, totalScore = 0;
+    for (const qt of qToks) {
+      const maxD = qt.length <= 2 ? 0 : (qt.length <= 4 ? 1 : 2);
+      let best = 99;
+      for (const tt of tToks) {
+        if (tt.includes(qt) || (qt.length >= 3 && tt.startsWith(qt.slice(0,3)))) { best = 0; break; }
+        const d = levenshtein(qt, tt, maxD);
+        if (d < best) best = d;
+        if (best === 0) break;
+      }
+      if (best <= maxD) { matched++; totalScore += best === 0 ? 55 : (best === 1 ? 40 : 28); }
+    }
+    if (matched === qToks.length) return {ok:true, exact:false, fuzzy:true, score:totalScore};
+    if (qToks.length > 1 && matched > 0) return {ok:true, exact:false, fuzzy:true, score:Math.round(totalScore * 0.6)};
+    return {ok:false, exact:false, fuzzy:false, score:0};
+  }
 
-function addLive(list) {
-  let n = 0;
-  for (let i = 0; i < list.length; i++) {
-    const r = list[i];
-    if (!state.keySet.has(r.k)) {
-      state.keySet.add(r.k); state.rows.push(r); n++;
-      if (r.upazila) { if (!state.upMap[r.upazila]) state.upMap[r.upazila] = new Set(); if (r.union) state.upMap[r.upazila].add(r.union); }
+  /* ===== Clock ===== */
+  function updateClock(){
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const h12 = h % 12 || 12;
+    $("clkTime").textContent = `${toBnNum(String(h12).padStart(2,"0"))}:${toBnNum(String(m).padStart(2,"0"))}`;
+    $("clkSec").textContent = toBnNum(String(s).padStart(2,"0"));
+    const phase = h < 5 ? "রাত" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+    $("clkPhase").textContent = `${phase} • ${h >= 12 ? "PM" : "AM"}`;
+    const days = ["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"];
+    $("clkDay").textContent = days[now.getDay()];
+    $("clkDate").textContent = now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  /* ===== IndexedDB Cache ===== */
+  const DB_NAME = "shadow_voter_cdn_2027";
+  function openIdb(){
+    return new Promise((res,rej)=>{
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("districts");
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function idbGet(key){
+    try { const db = await openIdb(); return await new Promise(r => { const q = db.transaction("districts").objectStore("districts").get(key); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch { return null; }
+  }
+  async function idbSet(key, val){
+    try { const db = await openIdb(); return await new Promise(r => { const tx = db.transaction("districts","readwrite"); tx.objectStore("districts").put(val,key); tx.oncomplete = () => r(true); tx.onerror = () => r(false); }); } catch { return false; }
+  }
+  async function idbClear(){
+    try { const db = await openIdb(); await new Promise(r => { const tx = db.transaction("districts","readwrite"); tx.objectStore("districts").clear(); tx.oncomplete = r; }); } catch {}
+  }
+
+  /* ===== Multi-Mirror Fetch (jsDelivr CDN -> GitHub Pages -> Raw) ===== */
+  async function fetchAny(urls, timeoutMs = 18000){
+    let lastErr = null;
+    for (const u of urls) {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const resp = await fetch(u, {signal: ctrl.signal, cache: "default"});
+        clearTimeout(tm);
+        if (resp.ok) {
+          const text = await resp.text();
+          if (text && text.trim()) return {ok:true, text, url:u};
+        }
+        if (resp.status === 404) { lastErr = {status:404, url:u, msg:"HTTP 404"}; continue; }
+        lastErr = {status:resp.status, url:u, msg:`HTTP ${resp.status}`};
+      } catch (e) {
+        clearTimeout(tm);
+        lastErr = {status:0, url:u, msg:e.name === "AbortError" ? "Timeout" : (e.message || "Network/DNS Error")};
+      }
+    }
+    return {ok:false, err:lastErr};
+  }
+
+  /* ===== Payload Decoder ===== */
+  function extractJsonObjects(text){
+    const trimmed = text.trim();
+    try { const j = JSON.parse(trimmed); return [j]; } catch {}
+    const out = [];
+    let match;
+    const re = /(?:window\.\w+|var\s+\w+|const\s+\w+|let\s+\w+)\s*=\s*([\[{][\s\S]*[\]}])\s*;?/g;
+    while ((match = re.exec(trimmed)) !== null) {
+      try { out.push(JSON.parse(match[1])); } catch {}
+    }
+    if (!out.length) {
+      const s = trimmed.indexOf("["), e = trimmed.lastIndexOf("]");
+      if (s !== -1 && e > s) { try { out.push(JSON.parse(trimmed.slice(s, e + 1))); } catch {} }
+    }
+    return out;
+  }
+  function extractPost(r){
+    const addr = r.address || "";
+    const pc = (addr.match(/\b(\d{4})\b/) || (addr.match(/([০-৯]{4})/) || []))[1] || "-";
+    const pm = addr.match(/ডাকঘর[:\s\-]*([^,।]+)/);
+    const po = pm ? pm[1].trim() : (r.union || r.village || "-");
+    return {postcode: toBnNum(pc), postOffice: po};
+  }
+  function normalizeRecord(raw, disBn, divBn, srcId){
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || raw.n || raw["নাম"] || raw.voter_name || "").trim();
+    const voterNo = String(raw.voterNo || raw.voter_no || raw.nid || raw.id || raw.v || raw["ভোটার নং"] || "").trim();
+    const father = String(raw.father || raw.f || raw["পিতা"] || raw["পিতা/স্বামী"] || raw.father_name || "").trim();
+    const mother = String(raw.mother || raw.m || raw["মাতা"] || raw.mother_name || "").trim();
+    if (!name && !voterNo) return null;
+    const address = String(raw.address || raw.addr || raw.a || raw["ঠিকানা"] || "").trim();
+    const up = String(raw.upazila || raw.up || raw["উপজেলা"] || "").trim();
+    const un = String(raw.union || raw.un || raw["ইউনিয়ন"] || raw["ইউনিয়ন"] || "").trim();
+    const ward = String(raw.ward || raw.w || raw["ওয়ার্ড"] || raw["ওয়ার্ড"] || "").trim();
+    const dob = String(raw.dob || raw.d || raw["জন্ম তারিখ"] || "").trim();
+    const rec = {
+      key: `${voterNo}|${name}|${father}|${raw.serial || raw.sl || ""}`,
+      serial: String(raw.serial || raw.sl || raw["ক্রমিক"] || "").trim(),
+      gender: String(raw.gender || raw.g || raw["লিঙ্গ"] || "").trim(),
+      name, voterNo, father, mother,
+      occupation: String(raw.occupation || raw.occ || raw["পেশা"] || "").trim(),
+      dob,
+      age: String(raw.age || raw["বয়স"] || raw["বয়স"] || "").trim(),
+      address,
+      village: String(raw.village || raw.area || raw["এলাকা"] || raw["গ্রাম"] || "").trim(),
+      areaCode: String(raw.areaCode || raw.area_code || raw.code || raw["এলাকা কোড"] || "").trim(),
+      union: un, upazila: up, district: raw.district || disBn, division: raw.division || divBn,
+      ward, sourceId: srcId,
+      nN: normBn(name), pN: phoneticBn(name),
+      nF: normBn(father), pF: phoneticBn(father),
+      nM: normBn(mother), pM: phoneticBn(mother),
+      nUp: normBn(up), nUn: normBn(un),
+      nW: toEnNum(ward).trim(), nD: toEnNum(dob), nV: toEnNum(voterNo).replace(/\s+/g,""),
+      nA: normBn(address + " " + (raw.village || ""))
+    };
+    return rec;
+  }
+  function parseRecordsFromPayload(text, disBn, divBn, srcId){
+    const objs = extractJsonObjects(text);
+    const records = [], places = {}, hints = {chunks:[], totalChunks:0, samples:[]};
+    function walkArr(arr){
+      for (const it of arr) {
+        if (it && typeof it === "object") {
+          const rec = normalizeRecord(it, disBn, divBn, srcId);
+          if (rec) {
+            records.push(rec);
+            if (rec.upazila && rec.union) {
+              if (!places[rec.upazila]) places[rec.upazila] = new Set();
+              places[rec.upazila].add(rec.union);
+            }
+          }
+        }
+      }
+    }
+    for (const o of objs) {
+      if (Array.isArray(o)) walkArr(o);
+      else if (o && typeof o === "object") {
+        if (Array.isArray(o.chunks)) hints.chunks.push(...o.chunks.map(c => typeof c === "string" ? c : c.path || c.file).filter(Boolean));
+        if (Number.isFinite(o.totalChunks || o.chunkCount || o.total_chunks)) hints.totalChunks = Math.max(hints.totalChunks, +(o.totalChunks || o.chunkCount || o.total_chunks));
+        if (Array.isArray(o.samples)) hints.samples.push(...o.samples);
+        for (const k of ["records","data","rows","voters","items","list"]) {
+          if (Array.isArray(o[k])) walkArr(o[k]);
+        }
+      }
+    }
+    return {records, places, hints};
+  }
+
+  /* ===== Dropdown Wiring ===== */
+  function populateDivs(){
+    const sel = $("selDiv");
+    sel.innerHTML = `<option value="">বিভাগ নির্বাচন করুন</option>` + Object.keys(BD_DATA).map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+    const dSel = $("selDis");
+    dSel.innerHTML = `<option value="">জেলা নির্বাচন করুন</option>` + Object.keys(DIS_TO_DIV).map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+  }
+  function updateDisOptions(){
+    const div = $("selDiv").value;
+    const list = div ? Object.keys(BD_DATA[div] || {}) : Object.keys(DIS_TO_DIV);
+    const prev = $("selDis").value;
+    $("selDis").innerHTML = `<option value="">জেলা নির্বাচন করুন</option>` + list.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+    if (list.includes(prev)) $("selDis").value = prev;
+  }
+  function updateSeatUpUn(){
+    const dis = $("selDis").value;
+    const div = DIS_TO_DIV[dis] || "";
+    const seatSel = $("selSeat"), upSel = $("selUp"), unSel = $("selUn");
+    const seats = BD_SEATS[dis];
+    if (!dis) seatSel.innerHTML = `<option value="">আগে জেলা নির্বাচন করুন</option>`;
+    else if (seats) seatSel.innerHTML = `<option value="">সকল আসন</option>` + Object.keys(seats).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    else seatSel.innerHTML = `<option value="">উপজেলা নির্বাচন করুন (আসন ম্যাপ নেই)</option>`;
+    const ups = div && dis ? (BD_DATA[div][dis] || []) : [];
+    upSel.innerHTML = dis ? `<option value="">সকল উপজেলা</option>` + ups.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("") : `<option value="">আগে জেলা নির্বাচন করুন</option>`;
+    updateUnOptions();
+  }
+  function updateUnOptions(){
+    const dis = $("selDis").value, up = $("selUp").value;
+    const set = new Set();
+    if (dis && state.unions[dis]) {
+      if (up && state.unions[dis][up]) state.unions[dis][up].forEach(u => set.add(u));
+      else Object.values(state.unions[dis]).forEach(arr => arr.forEach(u => set.add(u)));
+    }
+    const prev = $("selUn").value;
+    $("selUn").innerHTML = `<option value="">সকল ইউনিয়ন (${toBnNum(set.size)})</option>` + [...set].map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+    if (set.has(prev)) $("selUn").value = prev;
+  }
+
+  /* ===== Candidate Sources (Prefer jsDelivr CDN -> GitHub Pages -> Raw) ===== */
+  function candidateSources(disBn){
+    const en = BN_TO_EN[disBn]; if (!en) return [];
+    const list = [{
+      id:"main", folder:en,
+      bases:[`${MAIN_PAGES}${en}/`, `${MAIN_CDN}${en}/`, `${MAIN_RAW}${en}/`]
+    }];
+    for (let n = 1; n <= TOTAL_DBS; n++) {
+      const repo = `Bangladesh-voter-database-${n}`;
+      const bases = [
+        `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${repo}@main/${en}/`,
+        `https://${REPO_OWNER}.github.io/${repo}/${en}/`,
+        `https://raw.githubusercontent.com/${REPO_OWNER}/${repo}/main/${en}/`
+      ];
+      if (disBn === "মানিকগঞ্জ" && n === 14) {
+        bases.push(`https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${repo}@${MANIKGANJ_SHA}/${en}/`);
+      }
+      list.push({id:`db-${n}`, folder:en, bases});
+    }
+    return list;
+  }
+
+  function setLoader(show, label="", pct=0, stats=""){
+    $("loaderCard").classList.toggle("show", show);
+    if (!show) return;
+    const p = Math.max(4, Math.min(100, Math.round(pct)));
+    $("loaderLabel").textContent = label;
+    $("loaderPct").textContent = `${toBnNum(p)}%`;
+    $("barFill").style.width = `${p}%`;
+    $("loaderStats").textContent = stats;
+  }
+
+  function logErr(scope, url, msg){
+    state.errors.unshift({scope, url, msg, time:new Date().toLocaleTimeString()});
+    if (state.errors.length > 60) state.errors.pop();
+    const dot = $("errDot");
+    dot.textContent = toBnNum(state.errors.length);
+    dot.classList.toggle("show", state.errors.length > 0);
+    $("dErrCnt").textContent = toBnNum(state.errors.length);
+  }
+
+  function mergeRecords(records, places, disBn){
+    let added = 0;
+    for (const r of records) {
+      if (!state.seenKeys.has(r.key)) {
+        state.seenKeys.add(r.key);
+        state.rows.push(r);
+        added++;
+      }
+    }
+    if (places) {
+      if (!state.unions[disBn]) state.unions[disBn] = {};
+      for (const [up, set] of Object.entries(places)) {
+        if (!state.unions[disBn][up]) state.unions[disBn][up] = [];
+        const existing = new Set(state.unions[disBn][up]);
+        set.forEach(u => { if (u && !existing.has(u)) { existing.add(u); state.unions[disBn][up].push(u); } });
+      }
+      updateUnOptions();
+    }
+    if (added > 0 && state.hasSearched) {
+      clearTimeout(state.autoSearchTimer);
+      state.autoSearchTimer = setTimeout(() => runSearch(true), 650);
     }
   }
-  if (n) updateCounts();
-  return n;
-}
-function autoSearch() {
-  if (!state.hasSearched || !state.rows.length) return;
-  const now = performance.now(); if (now - state.lastAuto < 600) return;
-  state.lastAuto = now; runSearch(true);
-}
 
-function sourcesFor(dis) {
-  const en = BN_TO_EN[dis]; if (!en) return [];
-  const out = [{ id: "main", p: `${MAIN_PAGES}${en}/`, m: `${MAIN_RAW}${en}/`, en }];
-  for (let i = 1; i <= TOTAL_DBS; i++) {
-    const repo = `Bangladesh-voter-database-${i}`;
-    out.push({ id: `db-${i}`, p: `https://raw.githubusercontent.com/${REPO_OWNER}/${repo}/main/${en}/`, m: `https://${REPO_OWNER}.github.io/${repo}/${en}/`, fb: (dis === "মানিকগঞ্জ" && i === 14) ? `https://raw.githubusercontent.com/${REPO_OWNER}/${repo}/${MANIKGANJ_SHA}/${en}/` : null, en });
-  }
-  return out;
-}
-
-async function loadDistrict(dis, force = false) {
-  if (!dis) { await loadAllCached(); return; }
-  const tok = ++state.token, div = $("divisionSel").value || DIS_TO_DIV[dis] || "";
-  state.loading = true; state.rows = []; state.keySet = new Set(); state.upMap = {};
-  updateCounts(); fillUpazilas(); $("manifestBar").classList.remove("show");
-
-  if (!force) {
-    const c = await getCache(dis);
-    if (tok !== state.token) return;
-    if (c?.rows?.length) {
-      addLive(c.rows);
-      if (c.upMap) Object.entries(c.upMap).forEach(([u, a]) => state.upMap[u] = new Set(a));
-      if (c.manifest) { state.manifests[dis] = c.manifest; showManifestBar(c.manifest); }
-      state.loading = false; $("progCard").classList.remove("show");
-      setStatus(`${dis} (ক্যাশ): ${toBn(state.rows.length)} ভোটার প্রস্তুত`);
-      fillUpazilas(); fillUnions();
-      if (state.hasSearched) runSearch(false); else showHint();
+  async function loadOptionalRemoteUnions(){
+    const res = await fetchAny([`${MAIN_PAGES}bd_unions.js`, `${MAIN_CDN}bd_unions.js`, `${MAIN_RAW}bd_unions.js`], 9000);
+    if (!res.ok) {
+      state.unionStatus = "স্থানীয় ইউনিয়ন ডাটা চালু (জেলা লোডে স্বয়ংক্রিয় যুক্ত হবে)";
       return;
     }
-  }
-
-  $("progCard").classList.add("show");
-  $("progTitle").textContent = `${dis}: ১৬টি ডাটাবেজ + main দ্রুত স্ক্যান...`;
-  $("progPct").textContent = "৫%"; $("progFill").style.width = "5%";
-  setStatus(`${dis}: দ্রুত সোর্স খোঁজা হচ্ছে...`, true);
-
-  const cands = sourcesFor(dis);
-  const hits = (await Promise.all(cands.map(async src => {
-    for (const pr of [`meta-${src.en}.js`, "manifest.json", `sample-${src.en}.js`]) {
-      const r = await fetchFast(src.p + pr, src.m + pr, 9500, 1); if (r.ok) return src;
-    }
-    if (src.fb) { const r = await fetchFast(src.fb + `meta-${src.en}.js`, null, 9500, 1); if (r.ok) return { ...src, p: src.fb }; }
-    return null;
-  }))).filter(Boolean);
-  if (tok !== state.token) return;
-
-  if (!hits.length) {
-    state.loading = false; $("progCard").classList.remove("show");
-    setStatus(`${dis}: অনলাইন ডাটা পাওয়া যায়নি`); log(`${dis}: কোনো সোর্স নেই`, true);
-    $("resultsArea").innerHTML = `<div class="err-box">${esc(dis)} জেলার অনলাইন ডাটা পাওয়া যায়নি। ইন্টারনেট পরীক্ষা করে রিফ্রেশ করুন।</div>`;
-    return;
-  }
-
-  let loadedChunks = 0, failed = 0, lastSave = 0; const workers = 18;
-  for (let si = 0; si < hits.length; si++) {
-    const src = hits[si];
-    let total = null, explicit = [];
-    const pre = await Promise.all([`sample-${src.en}.js`, `meta-${src.en}.js`, "manifest.json"].map(f => fetchFast(src.p + f, src.m + f, 15000, 2)));
-    if (tok !== state.token) return;
-    for (const r of pre) {
-      if (r.ok) {
-        const dec = decode(r.text, src.id, dis, div); addLive(dec.rows);
-        if (dec.hint.total) total = Math.max(total || 0, dec.hint.total);
-        dec.hint.chunks.forEach(x => explicit.push(x.startsWith("data/") ? x : `data/${x.replace(/^\/+/, "")}`));
+    try {
+      const objs = extractJsonObjects(res.text);
+      for (const o of objs) {
+        if (o && typeof o === "object" && !Array.isArray(o)) {
+          for (const [dis, upMap] of Object.entries(o)) {
+            if (typeof upMap !== "object") continue;
+            if (!state.unions[dis]) state.unions[dis] = {};
+            for (const [up, arr] of Object.entries(upMap)) {
+              if (!Array.isArray(arr)) continue;
+              const s = new Set([...(state.unions[dis][up] || []), ...arr]);
+              state.unions[dis][up] = [...s];
+            }
+          }
+        }
       }
-    }
-    autoSearch();
-
-    const base = 10 + (si / hits.length) * 88, span = 88 / hits.length;
-    const maybeSave = () => {
-      if (loadedChunks - lastSave >= 300) {
-        lastSave = loadedChunks; const pu = {}; Object.entries(state.upMap).forEach(([k, s]) => pu[k] = [...s]);
-        saveCache(dis, state.rows, pu, { district: dis, sources: hits.length, chunks: loadedChunks, records: state.rows.length, errors: failed, at: new Date().toLocaleString("bn-BD") });
-      }
-    };
-
-    if (explicit.length || total) {
-      const list = explicit.length ? [...new Set(explicit)] : Array.from({ length: total }, (_, k) => `data/c${k}.js`);
-      for (let i = 0; i < list.length; i += workers) {
-        await Promise.all(list.slice(i, i + workers).map(async rel => {
-          const r = await fetchFast(src.p + rel, src.m + rel, 18000, 2);
-          if (r.ok) { addLive(decode(r.text, src.id, dis, div).rows); loadedChunks++; }
-          else if (!r.is404) { failed++; log(`${src.id}/${rel}: ${r.msg}`, true); }
-        }));
-        if (tok !== state.token) return;
-        const done = Math.min(i + workers, list.length), pct = Math.min(99, Math.round(base + (done / list.length) * span));
-        $("progTitle").textContent = `${dis} [${src.id}]: চাঙ্ক ${toBn(done)}/${toBn(list.length)}`;
-        $("progPct").textContent = `${toBn(pct)}%`; $("progFill").style.width = `${pct}%`;
-        $("progMeta").textContent = `সোর্স ${toBn(si+1)}/${toBn(hits.length)} • ফাইল ${toBn(loadedChunks)} • রেকর্ড ${toBn(state.rows.length)} • ত্রুটি ${toBn(failed)}`;
-        if (!state.hasSearched) setStatus(`${dis} লোড হচ্ছে… ${toBn(state.rows.length)} রেকর্ড প্রস্তুত`, true);
-        if (done % 54 === 0) { fillUpazilas(); fillUnions(); }
-        autoSearch(); maybeSave();
-      }
-    } else {
-      let idx = 0, miss = 0;
-      while (idx < 5000 && miss < 18) {
-        const batch = Array.from({ length: workers }, (_, k) => idx + k); idx += workers;
-        const res = await Promise.all(batch.map(async k => {
-          const r = await fetchFast(src.p + `data/c${k}.js`, src.m + `data/c${k}.js`, 18000, 2);
-          if (r.ok) { addLive(decode(r.text, src.id, dis, div).rows); loadedChunks++; return 1; }
-          if (r.is404) return 0; failed++; log(`${src.id}/c${k}.js: ${r.msg}`, true); return 2;
-        }));
-        if (tok !== state.token) return;
-        for (const o of res) miss = o === 0 ? miss + 1 : 0;
-        const pct = Math.min(98, Math.round(base + (idx / (idx + 220)) * span));
-        $("progTitle").textContent = `${dis} [${src.id}]: স্ক্যান #${toBn(idx)}`;
-        $("progPct").textContent = `${toBn(pct)}%`; $("progFill").style.width = `${pct}%`;
-        $("progMeta").textContent = `সোর্স ${toBn(si+1)}/${toBn(hits.length)} • ফাইল ${toBn(loadedChunks)} • রেকর্ড ${toBn(state.rows.length)} • ত্রুটি ${toBn(failed)}`;
-        if (!state.hasSearched) setStatus(`${dis} লোড হচ্ছে… ${toBn(state.rows.length)} রেকর্ড প্রস্তুত`, true);
-        if (idx % 72 === 0) { fillUpazilas(); fillUnions(); }
-        autoSearch(); maybeSave();
-      }
+      state.unionStatus = `রিমোট ইউনিয়ন ডাটা প্রস্তুত (${res.url.includes("jsdelivr") ? "jsDelivr CDN" : res.url.includes("github.io") ? "GitHub Pages" : "Raw"})`;
+      updateUnOptions();
+    } catch {
+      state.unionStatus = "স্থানীয় ইউনিয়ন ডাটা চালু";
     }
   }
 
-  state.loading = false; $("progFill").style.width = "100%"; $("progPct").textContent = "১০০%";
-  setTimeout(() => { if (!state.loading) $("progCard").classList.remove("show"); }, 700);
-  const pu = {}; Object.entries(state.upMap).forEach(([k, s]) => pu[k] = [...s]);
-  const mf = { district: dis, sources: hits.length, chunks: loadedChunks, records: state.rows.length, errors: failed, at: new Date().toLocaleString("bn-BD") };
-  state.manifests[dis] = mf; showManifestBar(mf);
-  await saveCache(dis, state.rows, pu, mf);
-  state.cachedCount = (await getAllCaches()).length; updateCounts();
-  fillUpazilas(); fillUnions();
-  setStatus(`${dis}: মোট ${toBn(state.rows.length)} ভোটার প্রস্তুত (${toBn(hits.length)} সোর্স, ${toBn(failed)} ত্রুটি)`);
-  if (state.hasSearched) runSearch(false); else showHint();
-}
+  async function loadDistrict(disBn, forceRefresh = false){
+    if (!disBn) return;
+    const token = ++state.loadToken;
+    const divBn = DIS_TO_DIV[disBn] || "";
+    state.district = disBn;
+    state.rows = [];
+    state.seenKeys.clear();
+    state.loading = true;
+    $("statusText").textContent = `${disBn}: CDN দিয়ে দ্রুত ডাটা লোড হচ্ছে...`;
 
-function showManifestBar(m) {
-  const b = $("manifestBar"); b.classList.add("show"); b.classList.toggle("warn", m.errors > 0);
-  $("manifestTxt").textContent = `ম্যানিফেস্ট: ${m.errors ? "আংশিক" : "যাচাইকৃত"} • সোর্স ${toBn(m.sources)} • রেকর্ড ${toBn(m.records)} • ত্রুটি ${toBn(m.errors)}`;
-}
-
-async function loadAllCached() {
-  const list = await getAllCaches(); state.cachedCount = list.length;
-  state.rows = []; state.keySet = new Set(); state.upMap = {};
-  list.forEach(c => {
-    if (c.rows) addLive(c.rows);
-    if (c.upMap) Object.entries(c.upMap).forEach(([u, a]) => { if (!state.upMap[u]) state.upMap[u] = new Set(); a.forEach(x => state.upMap[u].add(x)); });
-    if (c.manifest) state.manifests[c.district] = c.manifest;
-  });
-  updateCounts();
-  setStatus(list.length ? `সকল ক্যাশড জেলা (${toBn(list.length)}টি): ${toBn(state.rows.length)} ভোটার প্রস্তুত` : "প্রস্তুত — বিভাগ ও জেলা নির্বাচন করুন");
-  showHint();
-}
-
-// Dropdowns
-function fillDivs() { $("divisionSel").innerHTML = `<option value="">সব বিভাগ (৮টি)</option>` + Object.keys(BD_DATA).map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join(""); }
-function fillDistricts() {
-  const div = $("divisionSel").value, list = div ? Object.keys(BD_DATA[div] || {}) : ALL_DISTRICTS;
-  $("districtSel").innerHTML = `<option value="">সকল ক্যাশড জেলা / জেলা নির্বাচন করুন</option>` + list.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
-}
-function fillSeats() {
-  const dis = $("districtSel").value, seats = Object.keys(BD_SEATS[dis] || {});
-  $("seatHdr").textContent = seats.length ? `📁 এলাকা / আসন (${toBn(seats.length)}টি)` : "📁 এলাকা / আসন";
-  if (!dis) { $("seatSel").disabled = true; $("seatSel").innerHTML = `<option value="">আগে জেলা নির্বাচন করুন</option>`; return; }
-  if (!seats.length) { $("seatSel").disabled = true; $("seatSel").innerHTML = `<option value="">উপজেলা নির্বাচন করুন (আসন ম্যাপ নেই)</option>`; return; }
-  $("seatSel").disabled = false; $("seatSel").innerHTML = `<option value="">সকল আসন (${toBn(seats.length)}টি)</option>` + seats.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-}
-function fillUpazilas() {
-  const dis = $("districtSel").value, seat = $("seatSel").value, prev = $("upazilaSel").value, set = new Set();
-  if (dis && seat && BD_SEATS[dis]?.[seat]) BD_SEATS[dis][seat].forEach(u => set.add(u));
-  else { const div = $("divisionSel").value || DIS_TO_DIV[dis]; if (dis && BD_DATA[div]?.[dis]) BD_DATA[div][dis].forEach(u => set.add(u)); Object.keys(state.upMap).forEach(u => { if (u && u !== "অন্যান্য") set.add(u); }); }
-  const list = [...set]; $("upazilaSel").disabled = !list.length;
-  $("upazilaSel").innerHTML = list.length ? `<option value="">সকল উপজেলা (${toBn(list.length)}টি)</option>` + list.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("") : `<option value="">আগে জেলা নির্বাচন করুন</option>`;
-  if (prev && list.includes(prev)) $("upazilaSel").value = prev;
-}
-function fillUnions() {
-  const dis = $("districtSel").value, up = $("upazilaSel").value, prev = $("unionSel").value;
-  if (!up) { $("unionSel").disabled = true; $("unionHdr").textContent = "📍 ধাপ ৪ : ইউনিয়ন"; $("unionSel").innerHTML = `<option value="">আগে উপজেলা নির্বাচন করুন</option>`; return; }
-  const set = new Set(), nU = normP(up);
-  Object.entries(state.unions[dis] || {}).forEach(([k, a]) => { if (normP(k) === nU) a.forEach(x => set.add(x)); });
-  Object.entries(state.upMap).forEach(([k, s]) => { const nk = normP(k); if (nk === nU || nk.includes(nU) || nU.includes(nk)) s.forEach(x => set.add(x)); });
-  const list = [...set].filter(Boolean);
-  $("unionHdr").textContent = list.length ? `📍 ধাপ ৪ : ইউনিয়ন (${toBn(list.length)}টি)` : "📍 ধাপ ৪ : ইউনিয়ন";
-  $("unionSel").disabled = !list.length;
-  $("unionSel").innerHTML = list.length ? `<option value="">সকল ইউনিয়ন (${toBn(list.length)}টি)</option>` + list.map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("") : `<option value="">ইউনিয়ন পাওয়া যায়নি</option>`;
-  if (prev && list.includes(prev)) $("unionSel").value = prev;
-}
-
-function showHint() {
-  $("resultsArea").innerHTML = state.rows.length
-    ? `<div class="hint-box">✅ ${toBn(state.rows.length)} জন ভোটারের ডাটা প্রস্তুত!<br>এখন নাম, পিতা, মাতা বা ফিল্টার দিয়ে অনুসন্ধান করুন বাটনে চাপ দিন।</div>`
-    : `<div class="hint-box">🔍 জেলা নির্বাচন করে তথ্য দিন এবং অনুসন্ধান করুন বাটনে ক্লিক করুন। ক্যাশ না থাকলেও লোড চলাকালীন ফাস্ট রেজাল্ট দেখাবে।</div>`;
-}
-
-// Super-Fast Pre-Indexed Search
-function runSearch(isAuto = false) {
-  state.hasSearched = true;
-  const dis = $("districtSel").value;
-  if (!state.rows.length) {
-    if (dis && !state.loading) { loadDistrict(dis, false); $("resultsArea").innerHTML = `<div class="hint-box">⚡ ${esc(dis)} দ্রুত লোড হচ্ছে — পাওয়া মাত্রই এখানে ফলাফল দেখাবে!</div>`; }
-    else if (state.loading) $("resultsArea").innerHTML = `<div class="hint-box">⏳ দ্রুত ডাটা ডাউনলোড চলছে — পাওয়া মাত্রই ফলাফল দেখাবে...</div>`;
-    else $("resultsArea").innerHTML = `<div class="err-box">প্রথমে জেলা নির্বাচন করুন অথবা মেনু থেকে ক্যাশ করা জেলা লোড করুন।</div>`;
-    return;
-  }
-  const t0 = performance.now();
-  const seat = $("seatSel").value, fD = dis ? normP(dis) : "", fU = normP($("upazilaSel").value), fUn = normP($("unionSel").value);
-  const fN = norm($("nameIn").value), fF = norm($("fatherIn").value), fM = norm($("motherIn").value);
-  const fW = toEn($("wardIn").value).replace(/^0+/, ""), fG = $("genderSel").value, fA = norm($("areaIn").value), fDob = toEn($("dobIn").value), fV = toEn($("voterNoIn").value);
-  const seatUps = (dis && seat && BD_SEATS[dis]?.[seat]) ? BD_SEATS[dis][seat].map(normP) : null;
-  const out = [], rows = state.rows;
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i];
-    if (fD && r.district && normP(r.district) !== fD) continue;
-    if (seatUps && r.nU && !seatUps.some(u => r.nU.includes(u) || u.includes(r.nU))) continue;
-    if (fU && !r.nU.includes(fU) && !fU.includes(r.nU)) continue;
-    if (fUn && !r.nUn.includes(fUn) && !fUn.includes(r.nUn)) continue;
-    if (fG && r.gender !== fG) continue;
-    if (fW && !r.nW.includes(fW)) continue;
-    if (fA && !r.nA.includes(fA)) continue;
-    if (fDob && !r.nD.includes(fDob)) continue;
-    if (fV && !r.nV.includes(fV)) continue;
-    if (fN && !r.nN.includes(fN)) continue;
-    if (fF && !r.nF.includes(fF)) continue;
-    if (fM && !r.nM.includes(fM)) continue;
-    out.push(r);
-  }
-  state.matches = out;
-  if (!isAuto) {
-    state.shown = 50;
-    if (fN || fF || fV) {
-      state.history.unshift({ dis, name: $("nameIn").value.trim(), father: $("fatherIn").value.trim(), mother: $("motherIn").value.trim(), voterNo: $("voterNoIn").value.trim(), t: new Date().toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" }) });
-      state.history = state.history.slice(0, 20);
-      localStorage.setItem("sv_hist", JSON.stringify(state.history)); updateCounts();
+    if (!forceRefresh) {
+      const cached = await idbGet(disBn);
+      if (token !== state.loadToken) return;
+      if (cached && Array.isArray(cached.rows) && cached.rows.length) {
+        state.rows = cached.rows;
+        cached.rows.forEach(r => state.seenKeys.add(r.key));
+        if (cached.unions) {
+          state.unions[disBn] = Object.assign({}, state.unions[disBn] || {}, cached.unions);
+          updateUnOptions();
+        }
+        state.loading = false;
+        setLoader(false);
+        $("statusText").textContent = `✅ ${disBn}: ক্যাশ থেকে ${toBnNum(state.rows.length)} রেকর্ড প্রস্তুত!`;
+        if (state.hasSearched) runSearch(true);
+        return;
+      }
     }
-  }
-  const ms = Math.max(1, Math.round(performance.now() - t0));
-  setStatus(`মোট ${toBn(rows.length)} রেকর্ড থেকে ${toBn(out.length)} মিলেছে (${toBn(ms)}ms)${state.loading ? " • আরও লোড হচ্ছে…" : ""}`, state.loading);
-  renderCards(ms, !!(fN || fF || fM));
-}
 
-function postInfo(r) {
-  const m = String(r.address || "").match(/(\d{4})/);
-  const code = m ? toBn(m[1]) : "-";
-  const po = r.union || r.upazila || "-";
-  return [code, po];
-}
-function renderCards(ms = 0, showMatch = false) {
-  const list = state.matches;
-  if (!list.length) {
-    $("resultsArea").innerHTML = state.loading
-      ? `<div class="hint-box">⏳ এখন পর্যন্ত ${toBn(state.rows.length)} রেকর্ড চেক হয়েছে — আরও লোড হচ্ছে, পাওয়া মাত্রই দেখাবে...</div>`
-      : `<div class="err-box">কোনো ভোটার তথ্য মেলেনি। নাম/পিতা/মাতা বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।</div>`;
-    return;
+    setLoader(true, `${disBn}: ১৬টি ডাটাবেজ + CDN স্ক্যান হচ্ছে...`, 8, "সোর্স স্ক্যান চলছে");
+    if (state.hasSearched) renderSkeletons();
+
+    const cands = candidateSources(disBn);
+    const hits = [];
+    const probeBatch = 5;
+    for (let i = 0; i < cands.length; i += probeBatch) {
+      if (token !== state.loadToken) return;
+      const chunk = cands.slice(i, i + probeBatch);
+      const found = await Promise.all(chunk.map(async src => {
+        for (const f of [`meta-${src.folder}.js`, "manifest.json", `sample-${src.folder}.js`]) {
+          const urls = src.bases.map(b => b + f);
+          const r = await fetchAny(urls, 9000);
+          if (r.ok) return {src, firstFile:f, firstText:r.text, firstUrl:r.url};
+        }
+        return null;
+      }));
+      found.filter(Boolean).forEach(h => hits.push(h));
+      setLoader(true, `${disBn}: স্ক্যান ${Math.min(i + probeBatch, cands.length)}/${cands.length}`, 10 + (i / cands.length) * 18, `পাওয়া সোর্স: ${toBnNum(hits.length)} • রেকর্ড: ${toBnNum(state.rows.length)}`);
+    }
+
+    if (!hits.length) {
+      state.loading = false;
+      setLoader(false);
+      logErr(disBn, "ALL CDN/Pages/Raw", "এই জেলার কোনো সোর্স ফাইল পাওয়া যায়নি বা নেটওয়ার্ক বন্ধ।");
+      $("statusText").textContent = `⚠️ ${disBn}: ডাটা পাওয়া যায়নি। নেটওয়ার্ক/CDN যাচাই করুন।`;
+      if (state.hasSearched) runSearch(true);
+      return;
+    }
+
+    let loadedFiles = 0;
+    for (let hi = 0; hi < hits.length; hi++) {
+      if (token !== state.loadToken) return;
+      const {src, firstText} = hits[hi];
+      const pFirst = parseRecordsFromPayload(firstText, disBn, divBn, src.id);
+      mergeRecords(pFirst.records, pFirst.places, disBn);
+      loadedFiles++;
+
+      // Load manifest + sample
+      let chunkPaths = [...pFirst.hints.chunks];
+      let totalChunks = pFirst.hints.totalChunks;
+      for (const mf of [`meta-${src.folder}.js`, "manifest.json", `sample-${src.folder}.js`, ...pFirst.hints.samples]) {
+        const res = await fetchAny(src.bases.map(b => b + mf), 12000);
+        if (res.ok) {
+          loadedFiles++;
+          const p = parseRecordsFromPayload(res.text, disBn, divBn, src.id);
+          mergeRecords(p.records, p.places, disBn);
+          if (p.hints.chunks.length) chunkPaths.push(...p.hints.chunks);
+          if (p.hints.totalChunks) totalChunks = Math.max(totalChunks, p.hints.totalChunks);
+        }
+      }
+      chunkPaths = [...new Set(chunkPaths)];
+      if (!chunkPaths.length && totalChunks > 0) {
+        for (let c = 0; c < totalChunks; c++) chunkPaths.push(`data/c${c}.js`);
+      }
+
+      if (chunkPaths.length) {
+        const worker = 6;
+        for (let ci = 0; ci < chunkPaths.length; ci += worker) {
+          if (token !== state.loadToken) return;
+          const batch = chunkPaths.slice(ci, ci + worker);
+          await Promise.all(batch.map(async rel => {
+            const res = await fetchAny(src.bases.map(b => b + rel), 16000);
+            if (res.ok) {
+              loadedFiles++;
+              const p = parseRecordsFromPayload(res.text, disBn, divBn, src.id);
+              mergeRecords(p.records, p.places, disBn);
+            }
+          }));
+          const frac = (ci + batch.length) / chunkPaths.length;
+          setLoader(true, `${disBn} [${src.id}]: ${toBnNum(Math.min(ci + batch.length, chunkPaths.length))}/${toBnNum(chunkPaths.length)} চাঙ্ক`, 28 + frac * 68, `সোর্স: ${toBnNum(hi + 1)}/${toBnNum(hits.length)} • ফাইল: ${toBnNum(loadedFiles)} • রেকর্ড: ${toBnNum(state.rows.length)}`);
+        }
+      } else {
+        // Adaptive probing fallback
+        let idx = 0, miss = 0;
+        while (idx < 3000 && miss < 10) {
+          if (token !== state.loadToken) return;
+          const batch = Array.from({length:6}, (_,k) => idx + k);
+          idx += 6;
+          const outs = await Promise.all(batch.map(async k => {
+            const res = await fetchAny(src.bases.map(b => `${b}data/c${k}.js`), 12000);
+            if (res.ok) {
+              loadedFiles++;
+              const p = parseRecordsFromPayload(res.text, disBn, divBn, src.id);
+              mergeRecords(p.records, p.places, disBn);
+              return true;
+            }
+            return false;
+          }));
+          if (outs.some(Boolean)) miss = 0; else miss += batch.length;
+          const curve = idx / (idx + 220);
+          setLoader(true, `${disBn} [${src.id}]: অ্যাডাপটিভ স্ক্যান #${toBnNum(idx)}`, 28 + curve * 68, `ফাইল: ${toBnNum(loadedFiles)} • রেকর্ড: ${toBnNum(state.rows.length)}`);
+        }
+      }
+    }
+
+    state.loading = false;
+    setLoader(false);
+    $("statusText").textContent = `✅ ${disBn}: মোট ${toBnNum(state.rows.length)} রেকর্ড লোড ও ক্যাশ সম্পন্ন!`;
+    $("manifestBar").classList.add("show");
+    $("manifestTxt").textContent = `ম্যানিফেস্ট: ${hits.length} সোর্স • ${toBnNum(loadedFiles)} ফাইল • ${toBnNum(state.rows.length)} রেকর্ড`;
+    await idbSet(disBn, {rows: state.rows, unions: state.unions[disBn] || {}, ts: Date.now()});
+    if (state.hasSearched) runSearch(true);
   }
-  const slice = list.slice(0, state.shown), savedKeys = new Set(state.saved.map(x => x.k));
-  const fN = $("nameIn").value.trim(), fF = $("fatherIn").value.trim(), fM = $("motherIn").value.trim();
-  let h = `<div class="res-hdr"><h3>মোট ${toBn(list.length)} জন ভোটার পাওয়া গেছে</h3>${ms ? `<span class="spd-pill">⚡ ${toBn(ms)}ms</span>` : ""}${state.loading ? `<span class="spd-pill">লাইভ লোড হচ্ছে…</span>` : ""}</div>`;
-  h += slice.map((r, i) => {
-    const [pc, po] = postInfo(r), sv = savedKeys.has(r.k);
-    return `<article class="vcard"><div class="v-ribbon"></div><div class="v-in">
-      <div class="v-name-row"><div class="v-name">${esc(r.name || "-")}</div>${r.gender ? `<span class="gender-p">${esc(r.gender)}</span>` : ""}</div>
-      <div class="v-id-row"><span class="id-p">🪪 ID: ${esc(r.voterNo || "-")}</span>${r.srcId ? `<span class="src-p">${esc(r.srcId)}</span>` : ""}</div>
-      ${showMatch ? `<div class="match-row"><span style="color:var(--em)">✅ সব মিলেছে</span>${fN ? `<span class="mp-ok">✓ নাম</span>` : ""}${fF ? `<span class="mp-ok">✓ পিতা</span>` : ""}${fM ? `<span class="mp-ok">✓ মাতা</span>` : ""}</div>` : ""}
-      <div class="v-strips">
-        <div class="strip"><span class="strip-ico">👤</span><div><div class="strip-k">পিতা / স্বামী</div><div class="strip-v">${esc(r.father || "-")}</div></div></div>
-        <div class="strip"><span class="strip-ico">👩</span><div><div class="strip-k">মাতা</div><div class="strip-v">${esc(r.mother || "-")}</div></div></div>
-        <div class="strip"><span class="strip-ico">💼</span><div><div class="strip-k">পেশা</div><div class="strip-v">${esc(r.occupation || "-")}</div></div></div>
-        <div class="strip"><span class="strip-ico">📅</span><div><div class="strip-k">জন্ম তারিখ</div><div class="strip-v">${esc(r.dob || "-")}${r.age ? ` (${toBn(r.age)} বছর)` : ""}</div></div></div>
-      </div>
-      <div class="loc3"><div class="lp lp1">ওয়ার্ড ${toBn(r.ward || "-")}</div><div class="lp lp2">কোড ${esc(pc)}</div><div class="lp lp3">${esc(po)}</div></div>
-      <div class="addr-bar">🏠 ঠিকানা: ${esc(r.address || "-")}</div>
-      <div class="slip-bar" data-slip="${i}"><div>🧾 সম্পূর্ণ তথ্য দেখুন</div><span>বিস্তারিত • PNG স্লিপ</span></div>
-      <div class="v-acts">
-        <div class="v-pills">
-          <button class="pill-a pa1" data-cp="${i}">📋 কপি</button>
-          <button class="pill-a pa2" data-sh="${i}">📤 শেয়ার</button>
-          <button class="pill-a pa3" data-fam="${i}">👨‍👩‍👧 পরিবার</button>
-          <button class="pill-a pa4" data-png="${i}">⬇ PNG</button>
+
+  function renderSkeletons(){
+    $("resultsArea").innerHTML = [1,2,3].map(() => `
+      <div class="skel-card">
+        <div style="display:flex;justify-content:space-between"><div class="skel" style="width:55%;height:18px"></div><div class="skel" style="width:76px;height:18px;border-radius:999px"></div></div>
+        <div class="skel" style="width:85%"></div>
+        <div class="skel" style="width:68%"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px">
+          <div class="skel" style="height:26px"></div><div class="skel" style="height:26px"></div><div class="skel" style="height:26px"></div>
         </div>
-        <button class="star-btn ${sv ? "saved" : ""}" data-sv="${i}">${sv ? "★" : "☆"}</button>
+      </div>`).join("");
+  }
+
+  /* ===== Fast Fuzzy Search ===== */
+  function runSearch(isAuto = false){
+    state.hasSearched = true;
+    const dis = $("selDis").value;
+    if (!dis) {
+      $("resultsArea").innerHTML = `<div class="err-box">প্রথমে একটি জেলা নির্বাচন করুন।</div>`;
+      return;
+    }
+    if (!state.rows.length) {
+      if (state.loading) {
+        renderSkeletons();
+        return;
+      }
+      if (!isAuto) loadDistrict(dis);
+      renderSkeletons();
+      return;
+    }
+    const t0 = performance.now();
+    const upQ = normBn($("selUp").value);
+    const unQ = normBn($("selUn").value);
+    const rN = normBn($("qName").value), pN = phoneticBn($("qName").value);
+    const rF = normBn($("qFather").value), pF = phoneticBn($("qFather").value);
+    const rM = normBn($("qMother").value), pM = phoneticBn($("qMother").value);
+    const vQ = toEnNum($("qVoter").value).replace(/\s+/g,"");
+    const wQ = toEnNum($("qWard").value).trim();
+    const gQ = normBn($("qGender").value);
+    const dQ = toEnNum($("qDob").value).trim();
+    const aQ = normBn($("qArea").value);
+
+    const hasAnyField = !!(rN || rF || rM || vQ);
+    const matched = [];
+    for (let i = 0; i < state.rows.length; i++) {
+      const r = state.rows[i];
+      if (upQ && r.nUp !== upQ && !r.nUp.includes(upQ)) continue;
+      if (unQ && r.nUn !== unQ && !r.nUn.includes(unQ)) continue;
+      if (wQ && r.nW !== wQ) continue;
+      if (gQ && !normBn(r.gender).includes(gQ)) continue;
+      if (dQ && !r.nD.includes(dQ)) continue;
+      if (aQ && !r.nA.includes(aQ)) continue;
+      if (vQ && !r.nV.includes(vQ)) continue;
+
+      const mn = matchField(r.nN, r.pN, rN, pN);
+      const mf = matchField(r.nF, r.pF, rF, pF);
+      const mm = matchField(r.nM, r.pM, rM, pM);
+
+      if (hasAnyField) {
+        let reqCount = 0, hitCount = 0;
+        if (rN) { reqCount++; if (mn.ok) hitCount++; }
+        if (rF) { reqCount++; if (mf.ok) hitCount++; }
+        if (rM) { reqCount++; if (mm.ok) hitCount++; }
+        if (reqCount > 0 && hitCount === 0) continue;
+        // Relax single-field mismatch if 2+ other fields matched (helpful when name is heavily misspelled)
+        if (reqCount >= 2 && hitCount < 1) continue;
+        const score = mn.score + mf.score + mm.score + (hitCount === reqCount ? 100 : 0);
+        matched.push({r, mn, mf, mm, hasN:!!rN, hasF:!!rF, hasM:!!rM, all:hitCount===reqCount, score});
+      } else {
+        matched.push({r, mn, mf, mm, hasN:false, hasF:false, hasM:false, all:true, score:1});
+      }
+    }
+    matched.sort((a,b) => b.score - a.score);
+    state.results = matched;
+    state.shownCount = 30;
+    const ms = Math.max(1, Math.round(performance.now() - t0));
+    renderResults(ms);
+  }
+
+  function seatOf(r){
+    const sMap = BD_SEATS[r.district]; if (!sMap) return "-";
+    for (const [k, ups] of Object.entries(sMap)) if (ups.includes(r.upazila)) return k;
+    return "-";
+  }
+  function isSavedKey(k){ return state.saved.some(x => x.key === k); }
+
+  function renderResults(ms){
+    const area = $("resultsArea");
+    if (!state.results.length) {
+      area.innerHTML = `<div class="err-box">কোনো ভোটার তথ্য মেলেনি।<br>নাম বা পিতা/মাতার অংশবিশেষ লিখে আবার অনুসন্ধান করুন।</div>`;
+      return;
+    }
+    const vis = state.results.slice(0, state.shownCount);
+    const html = [`
+      <div class="res-head">
+        <h2>মোট ${toBnNum(state.results.length)} জন ভোটার পাওয়া গেছে</h2>
+        <span class="speed-pill">⚡ ${toBnNum(ms)}ms</span>
+      </div>`];
+
+    for (let idx = 0; idx < vis.length; idx++) {
+      const it = vis[idx], r = it.r, post = extractPost(r), saved = isSavedKey(r.key);
+      const mp = (lbl, m) => `<span class="m-pill ${!m.ok?'m-no':(m.fuzzy?'m-fuzzy':'m-ok')}">${m.ok?'✓':'✗'} ${lbl}${m.ok&&m.fuzzy?' (প্রায়)':''}</span>`;
+      html.push(`
+      <article class="vcard" data-idx="${idx}">
+        <div class="ribbon"></div>
+        <div class="v-head">
+          <div class="v-name">${esc(r.name || "-")}</div>
+          ${r.gender ? `<span class="v-gender">${esc(r.gender)}</span>` : ""}
+        </div>
+        <div class="v-badges">
+          <span class="id-pill">ID: ${esc(r.voterNo || "-")}</span>
+          ${r.sourceId ? `<span class="src-pill">${esc(r.sourceId)}</span>` : ""}
+        </div>
+        ${(it.hasN||it.hasF||it.hasM) ? `
+          <div class="match-row">
+            <span class="m-state ${it.all?'':'part'}">${it.all?'✅ সব মিলেছে':'⚠️ আংশিক মিল'}</span>
+            ${it.hasN ? mp("নাম", it.mn) : ""}
+            ${it.hasF ? mp("পিতা", it.mf) : ""}
+            ${it.hasM ? mp("মাতা", it.mm) : ""}
+          </div>` : ""}
+        <div class="info-strip"><div class="lbl">পিতা / স্বামী</div><div class="val">${esc(r.father || "-")}</div></div>
+        <div class="info-strip"><div class="lbl">মাতা</div><div class="val">${esc(r.mother || "-")}</div></div>
+        <div class="info-strip"><div class="lbl">পেশা</div><div class="val">${esc(r.occupation || "-")}</div></div>
+        <div class="info-strip"><div class="lbl">জন্ম তারিখ</div><div class="val">${esc(r.dob || "-")}${r.age ? ` (${toBnNum(r.age)} বছর)` : ""}</div></div>
+        <div class="loc-row">
+          <div class="loc-pill lp-em">ওয়ার্ড ${esc(toBnNum(r.ward || "-"))}</div>
+          <div class="loc-pill lp-gd">কোড ${esc(post.postcode)}</div>
+          <div class="loc-pill lp-tl">${esc(post.postOffice)}</div>
+        </div>
+        <div class="addr-bar">🏠 ঠিকানা: ${esc(r.address || "-")}</div>
+
+        <div class="details-wrap">
+          <button class="details-toggle" data-act="toggle" data-idx="${idx}">
+            <span class="dt-l">🧾 সম্পূর্ণ তথ্য দেখুন</span>
+            <span class="dt-r">বিস্তারিত • PNG/JPG ▾</span>
+          </button>
+          <div class="details-body" id="det-${idx}">
+            <div class="det-grid">
+              <div class="det-item"><div class="dl">ক্রমিক নং</div><div class="dv">${esc(toBnNum(r.serial || "-"))}</div></div>
+              <div class="det-item"><div class="dl">লিঙ্গ</div><div class="dv">${esc(r.gender || "-")}</div></div>
+              <div class="det-item"><div class="dl">ভোটারের নাম</div><div class="dv">${esc(r.name || "-")}</div></div>
+              <div class="det-item"><div class="dl">ভোটার নম্বর / ID</div><div class="dv">${esc(r.voterNo || "-")}</div></div>
+              <div class="det-item"><div class="dl">পিতা / স্বামী</div><div class="dv">${esc(r.father || "-")}</div></div>
+              <div class="det-item"><div class="dl">মাতা</div><div class="dv">${esc(r.mother || "-")}</div></div>
+              <div class="det-item"><div class="dl">পেশা</div><div class="dv">${esc(r.occupation || "-")}</div></div>
+              <div class="det-item"><div class="dl">জন্ম তারিখ</div><div class="dv">${esc(r.dob || "-")}</div></div>
+              <div class="det-item"><div class="dl">বয়স</div><div class="dv">${r.age ? esc(toBnNum(r.age))+" বছর" : "-"}</div></div>
+              <div class="det-item"><div class="dl">বিভাগ</div><div class="dv">${esc(r.division || "-")}</div></div>
+              <div class="det-item"><div class="dl">জেলা</div><div class="dv">${esc(r.district || "-")}</div></div>
+              <div class="det-item"><div class="dl">আসন</div><div class="dv">${esc(seatOf(r))}</div></div>
+              <div class="det-item"><div class="dl">উপজেলা</div><div class="dv">${esc(r.upazila || "-")}</div></div>
+              <div class="det-item"><div class="dl">ইউনিয়ন / পৌরসভা</div><div class="dv">${esc(r.union || "-")}</div></div>
+              <div class="det-item"><div class="dl">ওয়ার্ড নং</div><div class="dv">${esc(toBnNum(r.ward || "-"))}</div></div>
+              <div class="det-item"><div class="dl">ডাকঘর</div><div class="dv">${esc(post.postOffice)}</div></div>
+              <div class="det-item"><div class="dl">পোস্টকোড</div><div class="dv">${esc(post.postcode)}</div></div>
+              <div class="det-item"><div class="dl">এলাকা কোড</div><div class="dv">${esc(toBnNum(r.areaCode || "-"))}</div></div>
+              <div class="det-item"><div class="dl">ভোটার এলাকা</div><div class="dv">${esc(r.village || "-")}</div></div>
+              <div class="det-item"><div class="dl">ডাটা সোর্স</div><div class="dv">${esc(r.sourceId || "-")}</div></div>
+            </div>
+            <div class="det-addr"><div class="dl">সম্পূর্ণ ঠিকানা</div><div class="dv">${esc(r.address || "-")}</div></div>
+            <button class="det-slip-btn" data-act="png" data-idx="${idx}">📥 PNG ভোটার স্লিপ ডাউনলোড করুন</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <div class="act-group">
+            <button class="apill ap-copy" data-act="copy" data-idx="${idx}">কপি</button>
+            <button class="apill ap-share" data-act="share" data-idx="${idx}">শেয়ার</button>
+            <button class="apill ap-fam" data-act="fam" data-idx="${idx}">পরিবার</button>
+            <button class="apill ap-png" data-act="png" data-idx="${idx}">PNG</button>
+          </div>
+          <button class="star-btn ${saved?'saved':''}" data-act="star" data-idx="${idx}">${saved?'★':'☆'}</button>
+        </div>
+      </article>`);
+    }
+    if (state.shownCount < state.results.length) {
+      html.push(`<button class="load-more" id="loadMoreBtn">আরও দেখাও (${toBnNum(state.shownCount)}/${toBnNum(state.results.length)})</button>`);
+    }
+    area.innerHTML = html.join("");
+  }
+
+  function formatText(r){
+    return `নাম: ${r.name}\nভোটার নং: ${r.voterNo}\nপিতা/স্বামী: ${r.father}\nমাতা: ${r.mother}\nপেশা: ${r.occupation}\nজন্ম তারিখ: ${r.dob}\nওয়ার্ড: ${r.ward}\nইউনিয়ন: ${r.union}, উপজেলা: ${r.upazila}, জেলা: ${r.district}\nঠিকানা: ${r.address}`;
+  }
+  function downloadSlipPng(r){
+    const c = document.createElement("canvas"); c.width = 900; c.height = 1040;
+    const g = c.getContext("2d");
+    g.fillStyle = "#f4f8f6"; g.fillRect(0,0,900,1040);
+    const gr = g.createLinearGradient(0,0,900,200); gr.addColorStop(0,"#042018"); gr.addColorStop(1,"#065f46");
+    g.fillStyle = gr; g.fillRect(0,0,900,170);
+    g.fillStyle = "#fde68a"; g.font = "bold 36px sans-serif"; g.fillText("SHADOW VOTER SLIP ২০২৭", 48, 76);
+    g.fillStyle = "#d1fae5"; g.font = "24px sans-serif"; g.fillText(`${r.district || ""} • ${r.upazila || ""} • ${r.union || ""}`, 48, 126);
+    const rows = [
+      ["ভোটারের নাম", r.name], ["ভোটার নম্বর / ID", r.voterNo], ["ক্রমিক নং", toBnNum(r.serial || "-")],
+      ["লিঙ্গ", r.gender], ["পিতা / স্বামী", r.father], ["মাতা", r.mother],
+      ["পেশা", r.occupation], ["জন্ম তারিখ", r.dob], ["ওয়ার্ড নং", toBnNum(r.ward || "-")],
+      ["আসন", seatOf(r)], ["ঠিকানা", r.address]
+    ];
+    let y = 240;
+    rows.forEach(([k,v], i) => {
+      g.fillStyle = i % 2 === 0 ? "#ffffff" : "#ecf5f1";
+      g.fillRect(42, y - 34, 816, 62);
+      g.fillStyle = "#0f766e"; g.font = "bold 22px sans-serif"; g.fillText(k, 64, y + 4);
+      g.fillStyle = "#0f172a"; g.font = "bold 24px sans-serif"; g.fillText(String(v || "-").slice(0,48), 290, y + 4);
+      y += 66;
+    });
+    const a = document.createElement("a");
+    a.download = `voter-slip-${(r.voterNo || "card").replace(/\W+/g,"")}.png`;
+    a.href = c.toDataURL("image/png"); a.click();
+    toast("PNG ভোটার স্লিপ ডাউনলোড হয়েছে!");
+  }
+
+  /* ===== Modals & Drawer ===== */
+  function openModal(title, html){
+    $("mTitle").textContent = title;
+    $("mBody").innerHTML = html;
+    $("modal").classList.add("show");
+    $("overlay").classList.add("show");
+  }
+  function closeAll(){
+    $("modal").classList.remove("show");
+    $("drawer").classList.remove("open");
+    $("overlay").classList.remove("show");
+  }
+  function showDiagnostics(){
+    const errs = state.errors.map(e => `
+      <div style="padding:8px;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;margin-bottom:7px;font-size:12px">
+        <div style="font-weight:700;color:#b91c1c">${esc(e.scope)} • ${esc(e.time)}</div>
+        <div>${esc(e.msg)}</div>
+        <div style="color:#64748b;word-break:break-all">${esc(e.url)}</div>
+      </div>`).join("") || `<div style="color:#065f46;font-weight:600">✅ কোনো ত্রুটি নেই!</div>`;
+    openModal("🛠️ ম্যানিফেস্ট ও ডায়াগনস্টিকস", `
+      <div style="padding:10px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;margin-bottom:10px">
+        <div style="font-weight:700;color:#065f46">ইউনিয়ন স্ট্যাটাস</div>
+        <div>${esc(state.unionStatus)}</div>
+        <div style="font-size:12px;color:#475569;margin-top:3px">মোট রেকর্ড লোড: ${toBnNum(state.rows.length)} • জেলা: ${esc(state.district || "-")}</div>
       </div>
-    </div></article>`;
-  }).join("");
-  if (state.shown < list.length) h += `<button class="more-btn" id="moreBtn">আরও দেখাও (${toBn(state.shown)}/${toBn(list.length)})</button>`;
-  $("resultsArea").innerHTML = h;
-  const ra = $("resultsArea");
-  ra.querySelectorAll("[data-slip]").forEach(b => b.onclick = () => openSlip(slice[b.dataset.slip]));
-  ra.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => copyTxt(fmtVoter(slice[b.dataset.cp])));
-  ra.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => shareTxt(fmtVoter(slice[b.dataset.sh])));
-  ra.querySelectorAll("[data-fam]").forEach(b => b.onclick = () => openFamily(slice[b.dataset.fam]));
-  ra.querySelectorAll("[data-png]").forEach(b => b.onclick = () => downloadPng(slice[b.dataset.png]));
-  ra.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => toggleSave(slice[b.dataset.sv], b));
-  const mb = $("moreBtn"); if (mb) mb.onclick = () => { state.shown += 50; renderCards(ms, showMatch); };
-}
+      <div style="font-weight:700;margin-bottom:6px">সোর্স ফলব্যাক ক্রম</div>
+      <div style="font-size:12px;color:#334155;margin-bottom:12px">1. jsDelivr CDN (ফাস্ট ও DNS-সেফ)<br>2. GitHub Pages (*.github.io)<br>3. Raw GitHub Fallback</div>
+      <div style="font-weight:700;margin-bottom:6px">ত্রুটি লগ (${toBnNum(state.errors.length)})</div>
+      ${errs}
+    `);
+  }
 
-const fmtVoter = r => `নাম: ${r.name}\nভোটার আইডি: ${r.voterNo}\nপিতা/স্বামী: ${r.father}\nমাতা: ${r.mother}\nপেশা: ${r.occupation}\nজন্ম তারিখ: ${r.dob}\nলিঙ্গ: ${r.gender}\nওয়ার্ড: ${r.ward} | ক্রমিক: ${r.serial}\nঠিকানা: ${r.address}`;
-function copyTxt(t) { navigator.clipboard?.writeText(t).then(() => toast("ভোটার তথ্য কপি হয়েছে")).catch(() => toast("কপি ব্যর্থ")); }
-function shareTxt(t) { if (navigator.share) navigator.share({ text: t }).catch(() => {}); else copyTxt(t); }
-function toggleSave(r, btn) {
-  const idx = state.saved.findIndex(x => x.k === r.k);
-  if (idx >= 0) { state.saved.splice(idx, 1); btn.classList.remove("saved"); btn.textContent = "☆"; toast("বুকমার্ক সরানো হয়েছে"); }
-  else { state.saved.unshift(r); btn.classList.add("saved"); btn.textContent = "★"; toast("সংরক্ষিত তালিকায় যুক্ত হয়েছে"); }
-  localStorage.setItem("sv_saved", JSON.stringify(state.saved)); updateCounts();
-}
+  /* ===== Events ===== */
+  populateDivs();
+  $("dSavedCnt").textContent = toBnNum(state.saved.length);
+  loadOptionalRemoteUnions();
 
-// High-Res PNG Voter Slip Generator (Canvas)
-function downloadPng(r) {
-  const c = document.createElement("canvas"); c.width = 900; c.height = 560;
-  const ctx = c.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 900, 560); g.addColorStop(0, "#041310"); g.addColorStop(1, "#064e3b");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 900, 560);
-  ctx.fillStyle = "#ffffff"; ctx.roundRect ? ctx.roundRect(28, 28, 844, 504, 24) : ctx.rect(28, 28, 844, 504); ctx.fill();
-  ctx.fillStyle = "#065f46"; ctx.fillRect(28, 28, 844, 82);
-  ctx.fillStyle = "#fef3c7"; ctx.font = "bold 30px 'Hind Siliguri', sans-serif"; ctx.fillText("SHADOW VOTER INFORMATION • ২০২৭", 58, 80);
-  ctx.fillStyle = "#0f1f1c"; ctx.font = "bold 28px 'Hind Siliguri', sans-serif"; ctx.fillText(r.name || "-", 58, 165);
-  ctx.fillStyle = "#92400e"; ctx.font = "bold 22px 'Hind Siliguri', sans-serif"; ctx.fillText(`ভোটার আইডি: ${r.voterNo || "-"}   •   ${r.gender || "-"}`, 58, 205);
-  ctx.fillStyle = "#1f2937"; ctx.font = "22px 'Hind Siliguri', sans-serif";
-  [["পিতা/স্বামী", r.father], ["মাতা", r.mother], ["পেশা", r.occupation], ["জন্ম তারিখ", r.dob], ["ওয়ার্ড / ক্রমিক", `${toBn(r.ward || "-")} / ${toBn(r.serial || "-")}`]].forEach(([k, v], i) => {
-    ctx.fillText(`${k}: ${v || "-"}`, 58, 260 + i * 42);
+  $("selDiv").addEventListener("change", () => { updateDisOptions(); updateSeatUpUn(); });
+  $("selDis").addEventListener("change", () => {
+    const dis = $("selDis").value;
+    if (dis && DIS_TO_DIV[dis]) $("selDiv").value = DIS_TO_DIV[dis];
+    updateSeatUpUn();
+    if (dis) loadDistrict(dis);
   });
-  ctx.fillStyle = "#fffbeb"; ctx.fillRect(52, 460, 796, 52);
-  ctx.fillStyle = "#064e3b"; ctx.font = "bold 20px 'Hind Siliguri', sans-serif"; ctx.fillText(`ঠিকানা: ${(r.address || "-").slice(0, 62)}`, 64, 494);
-  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `voter-${r.voterNo || "slip"}.png`; a.click();
-  toast("PNG স্লিপ ডাউনলোড হয়েছে");
-}
+  $("selSeat").addEventListener("change", () => {
+    const dis = $("selDis").value, seat = $("selSeat").value;
+    if (dis && seat && BD_SEATS[dis]?.[seat]) {
+      $("selUp").innerHTML = `<option value="">সকল উপজেলা</option>` + BD_SEATS[dis][seat].map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join("");
+      updateUnOptions();
+    } else updateSeatUpUn();
+  });
+  $("selUp").addEventListener("change", updateUnOptions);
+  $("toggleExtra").addEventListener("click", () => $("extraBox").classList.toggle("open"));
+  $("searchBtn").addEventListener("click", () => runSearch(false));
+  $("resetBtn").addEventListener("click", () => {
+    ["qName","qFather","qMother","qVoter","qWard","qDob","qArea"].forEach(id => $(id).value = "");
+    $("qGender").value = ""; $("selUp").value = ""; $("selUn").value = "";
+    state.hasSearched = false; state.results = [];
+    $("resultsArea").innerHTML = `<div class="hint-box">রিসেট সম্পন্ন। এখন নতুন তথ্য দিয়ে অনুসন্ধান করুন।</div>`;
+  });
+  ["qName","qFather","qMother","qVoter"].forEach(id => {
+    $(id).addEventListener("keydown", e => { if (e.key === "Enter") runSearch(false); });
+  });
 
-function openModal(title, html) { $("mTitle").textContent = title; $("mBody").innerHTML = html; $("modalBg").classList.add("open"); }
-function openSlip(r) {
-  openModal("🪪 সম্পূর্ণ ভোটার স্লিপ", `<div class="slip-card"><h3>ভোটার তথ্য স্লিপ ২০২৭</h3>
-    <div class="slip-line"><b>নাম:</b> ${esc(r.name || "-")} (${esc(r.gender || "-")})</div>
-    <div class="slip-line"><b>ভোটার আইডি:</b> ${esc(r.voterNo || "-")}</div>
-    <div class="slip-line"><b>পিতা/স্বামী:</b> ${esc(r.father || "-")}</div>
-    <div class="slip-line"><b>মাতা:</b> ${esc(r.mother || "-")}</div>
-    <div class="slip-line"><b>পেশা:</b> ${esc(r.occupation || "-")}</div>
-    <div class="slip-line"><b>জন্ম তারিখ:</b> ${esc(r.dob || "-")}${r.age ? ` (${toBn(r.age)} বছর)` : ""}</div>
-    <div class="slip-line"><b>ওয়ার্ড:</b> ${toBn(r.ward || "-")} • <b>ক্রমিক:</b> ${toBn(r.serial || "-")}</div>
-    <div class="slip-line"><b>ঠিকানা:</b> ${esc(r.address || "-")}</div></div>
-    <div class="act-row" style="margin-top:12px"><button class="btn-rst" id="msCopy">📋 কপি</button><button class="btn-src" id="msPng">⬇ PNG ডাউনলোড</button></div>`);
-  $("msCopy").onclick = () => copyTxt(fmtVoter(r)); $("msPng").onclick = () => downloadPng(r);
-}
-function openFamily(target) {
-  const fams = state.rows.filter(r => r.k !== target.k && ((target.address && r.address === target.address) || (target.father && r.father === target.father && target.mother && r.mother === target.mother))).slice(0, 30);
-  openModal("👨‍👩‍👧 সম্ভাব্য পরিবারের সদস্য", fams.length ? fams.map(x => `<div class="drow"><b>${esc(x.name)}</b> (${esc(x.gender || "-")})<br>পিতা: ${esc(x.father || "-")} • মাতা: ${esc(x.mother || "-")}<br>আইডি: ${esc(x.voterNo || "-")}</div>`).join("") : `<div class="drow">এই ঠিকানা/পিতা-মাতায় আর কোনো সদস্য পাওয়া যায়নি।</div>`);
-}
-function openDiag() {
-  let h = `<div class="drow"><b>bd_unions.js স্ট্যাটাস:</b> ${esc(state.unionStatus)}</div>`;
-  Object.values(state.manifests).forEach(m => h += `<div class="drow"><b>${esc(m.district)}</b> — রেকর্ড: ${toBn(m.records)} • সোর্স: ${toBn(m.sources)} • ফাইল: ${toBn(m.chunks)} • ত্রুটি: ${toBn(m.errors)}<br><small>${esc(m.at)}</small></div>`);
-  h += `<div style="font-weight:700;margin:8px 0 4px">সাম্প্রতিক লগ (${toBn(state.logs.length)}):</div>`;
-  h += state.logs.slice(0, 40).map(l => `<div class="drow ${l.isErr ? "err" : ""}">[${esc(l.t)}] ${esc(l.msg)}</div>`).join("") || `<div class="drow">কোনো ত্রুটি নেই</div>`;
-  openModal("🐞 ম্যানিফেস্ট ও ডায়াগনস্টিকস", h);
-}
+  $("resultsArea").addEventListener("click", async e => {
+    if (e.target.id === "loadMoreBtn") { state.shownCount += 30; renderResults(1); return; }
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const act = btn.dataset.act, idx = +btn.dataset.idx;
+    const it = state.results[idx]; if (!it) return;
+    const r = it.r;
+    if (act === "toggle") {
+      const box = $(`det-${idx}`); box.classList.toggle("open");
+      btn.querySelector(".dt-r").textContent = box.classList.contains("open") ? "বন্ধ করুন ▴" : "বিস্তারিত • PNG/JPG ▾";
+    } else if (act === "copy") {
+      await navigator.clipboard?.writeText(formatText(r)).catch(()=>{});
+      toast("ভোটার তথ্য কপি হয়েছে!");
+    } else if (act === "share") {
+      if (navigator.share) navigator.share({title:"ভোটার তথ্য", text:formatText(r)}).catch(()=>{});
+      else { await navigator.clipboard?.writeText(formatText(r)).catch(()=>{}); toast("তথ্য কপি হয়েছে!"); }
+    } else if (act === "png") {
+      downloadSlipPng(r);
+    } else if (act === "star") {
+      const pos = state.saved.findIndex(x => x.key === r.key);
+      if (pos >= 0) { state.saved.splice(pos,1); btn.classList.remove("saved"); btn.textContent = "☆"; toast("বুকমার্ক সরানো হয়েছে"); }
+      else { state.saved.unshift(r); btn.classList.add("saved"); btn.textContent = "★"; toast("ভোটার সংরক্ষিত হয়েছে"); }
+      localStorage.setItem("sv_saved_2027", JSON.stringify(state.saved.slice(0,150)));
+      $("dSavedCnt").textContent = toBnNum(state.saved.length);
+    } else if (act === "fam") {
+      const f = normBn(r.father), m = normBn(r.mother);
+      const fam = state.rows.filter(x => x.key !== r.key && ((f && x.nF === f) || (m && x.nM === m))).slice(0,40);
+      openModal(`👨‍👩‍👧 সম্ভাব্য পরিবার (${toBnNum(fam.length)})`, fam.length ? fam.map(x => `
+        <div style="padding:9px;border:1px solid #d1fae5;border-radius:10px;margin-bottom:7px;background:#f8fbfa">
+          <div style="font-weight:700;color:#065f46">${esc(x.name)} (${esc(x.gender || "-")})</div>
+          <div style="font-size:12px">পিতা: ${esc(x.father || "-")} • মাতা: ${esc(x.mother || "-")}</div>
+          <div style="font-size:12px;color:#475569">ID: ${esc(x.voterNo || "-")} • ওয়ার্ড ${esc(toBnNum(x.ward || "-"))}</div>
+        </div>`).join("") : `<div>একই পিতা বা মাতার নামে অন্য সদস্য পাওয়া যায়নি।</div>`);
+    }
+  });
 
-// Wire Events
-const openDrawer = () => $("drawerBg").classList.add("open");
-const closeDrawer = () => $("drawerBg").classList.remove("open");
-$("menuBtn1").onclick = openDrawer; $("menuBtn2").onclick = openDrawer;
-$("drawerBg").onclick = e => { if (e.target.id === "drawerBg") closeDrawer(); };
-$("diagBtn").onclick = openDiag; $("manifestBar").onclick = openDiag;
-$("drDiag").onclick = () => { closeDrawer(); openDiag(); };
-$("drCached").onclick = () => { closeDrawer(); loadAllCached(); };
-$("drSaved").onclick = () => { closeDrawer(); openModal("⭐ সংরক্ষিত ভোটার", state.saved.length ? state.saved.map(x => `<div class="drow"><b>${esc(x.name)}</b> • আইডি: ${esc(x.voterNo || "-")}<br>পিতা: ${esc(x.father || "-")}<br><small>${esc(x.address || "-")}</small></div>`).join("") : `<div class="drow">কোনো ভোটার সংরক্ষিত নেই।</div>`); };
-$("drHistory").onclick = () => { closeDrawer(); openModal("🕘 অনুসন্ধান ইতিহাস", state.history.length ? state.history.map((h, i) => `<div class="drow" style="cursor:pointer" data-hi="${i}"><b>${esc(h.name || h.voterNo || h.father)}</b> (${esc(h.dis || "সব জেলা")})<br><small>${esc(h.t)}</small></div>`).join("") : `<div class="drow">ইতিহাস খালি।</div>`); $("mBody").querySelectorAll("[data-hi]").forEach(el => el.onclick = () => { const h = state.history[el.dataset.hi]; $("nameIn").value = h.name || ""; $("fatherIn").value = h.father || ""; $("motherIn").value = h.mother || ""; $("voterNoIn").value = h.voterNo || ""; $("modalBg").classList.remove("open"); runSearch(false); }); };
-$("drNotices").onclick = () => { closeDrawer(); $("noticeBadge").style.display = "none"; openModal("📢 জরুরি নোটিশ", `<div class="drow">✅ ১৬টি ডাটাবেজ + main সাপোর্ট যুক্ত করা হয়েছে।</div><div class="drow">⚡ ক্যাশ ছাড়াই লাইভ স্ট্রিমিং সার্চ চালু।</div><div class="drow">🛡️ bd_unions.js 404 ছাড়াই অটো-ইউনিয়ন এক্সট্রাকশন চালু।</div>`); };
-$("drHelp").onclick = () => { closeDrawer(); openModal("❓ ব্যবহার নির্দেশিকা", `<div class="drow">১. বিভাগ ও জেলা নির্বাচন করলেই ডাটা লোড শুরু হবে।<br>২. লোড চলাকালীনই নাম/পিতা/ভোটার নম্বর দিয়ে সার্চ করলে ফাস্ট রেজাল্ট দেখাবে।<br>৩. প্রতিটি কার্ড থেকে স্লিপ, PNG, পরিবার, কপি ও শেয়ার ব্যবহার করতে পারবেন।</div>`); };
-$("mClose").onclick = () => $("modalBg").classList.remove("open");
-$("modalBg").onclick = e => { if (e.target.id === "modalBg") $("modalBg").classList.remove("open"); };
-
-$("divisionSel").onchange = () => { fillDistricts(); fillSeats(); fillUpazilas(); fillUnions(); if (!$("districtSel").value) loadAllCached(); };
-$("districtSel").onchange = () => { fillSeats(); fillUpazilas(); fillUnions(); loadDistrict($("districtSel").value, false); };
-$("seatSel").onchange = () => { fillUpazilas(); fillUnions(); const d = $("districtSel").value; if (d && !state.rows.length && !state.loading) loadDistrict(d, false); else if (state.hasSearched) runSearch(false); };
-$("upazilaSel").onchange = () => { fillUnions(); const d = $("districtSel").value; if (d && !state.rows.length && !state.loading) loadDistrict(d, false); else if (state.hasSearched) runSearch(false); };
-$("unionSel").onchange = () => { const d = $("districtSel").value; if (d && !state.rows.length && !state.loading) loadDistrict(d, false); else if (state.hasSearched) runSearch(false); };
-$("refreshBtn").onclick = () => { const d = $("districtSel").value; if (d) loadDistrict(d, true); else loadAllCached(); };
-$("unionWarn").onclick = loadUnions;
-$("extraToggle").onclick = () => $("extraPanel").classList.toggle("open");
-$("searchBtn").onclick = () => runSearch(false);
-$("resetBtn").onclick = () => {
-  state.token++; state.loading = false; state.hasSearched = false; state.rows = []; state.keySet = new Set(); state.upMap = {};
-  ["divisionSel","districtSel","seatSel","upazilaSel","unionSel","nameIn","fatherIn","motherIn","wardIn","genderSel","areaIn","dobIn","voterNoIn"].forEach(id => $(id).value = "");
-  document.querySelectorAll(".x-btn").forEach(b => b.classList.remove("show"));
-  fillDistricts(); fillSeats(); fillUpazilas(); fillUnions(); updateCounts();
-  $("progCard").classList.remove("show"); $("manifestBar").classList.remove("show");
-  setStatus("রিসেট হয়েছে — বিভাগ ও জেলা নির্বাচন করুন"); showHint();
-};
-document.querySelectorAll(".inp-box input").forEach(inp => {
-  const b = inp.parentElement.querySelector(".x-btn");
-  inp.oninput = () => b && b.classList.toggle("show", !!inp.value);
-  inp.onkeydown = e => { if (e.key === "Enter") runSearch(false); };
-});
-document.querySelectorAll(".x-btn").forEach(b => b.onclick = () => { const inp = $(b.dataset.clr); inp.value = ""; b.classList.remove("show"); inp.focus(); });
-
-fillDivs(); fillDistricts(); updateCounts(); loadAllCached(); loadUnions();
+  $("menuBtn").addEventListener("click", () => { $("drawer").classList.add("open"); $("overlay").classList.add("show"); });
+  $("diagBtn").addEventListener("click", showDiagnostics);
+  $("manifestBar").addEventListener("click", showDiagnostics);
+  $("mClose").addEventListener("click", closeAll);
+  $("overlay").addEventListener("click", closeAll);
+  $("drawer").addEventListener("click", async e => {
+    const btn = e.target.closest("[data-act]"); if (!btn) return;
+    const act = btn.dataset.act; closeAll();
+    if (act === "diag") showDiagnostics();
+    else if (act === "saved") openModal(`⭐ সংরক্ষিত ভোটার (${toBnNum(state.saved.length)})`,
+      state.saved.length ? state.saved.map(x => `<div style="padding:9px;border:1px solid #fde68a;background:#fffbeb;border-radius:10px;margin-bottom:7px"><b>${esc(x.name)}</b><br><span style="font-size:12px">পিতা: ${esc(x.father||"-")} • ID: ${esc(x.voterNo||"-")}</span></div>`).join("") : "কোনো সংরক্ষিত ভোটার নেই।");
+    else if (act === "refresh") { if (state.district) loadDistrict(state.district, true); else toast("প্রথমে একটি জেলা নির্বাচন করুন"); }
+    else if (act === "clearCache") { await idbClear(); toast("ক্যাশ পরিষ্কার করা হয়েছে!"); }
+  });
+})();
 </script>
 </body>
 </html>
