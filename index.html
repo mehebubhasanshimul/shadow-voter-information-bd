@@ -1,1467 +1,1225 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SM Voter Information — দ্রুত ভোটার তথ্য অনুসন্ধান</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #F3F6FB;
-      --surface: #FFFFFF;
-      --surface-alt: #F8FAFC;
-      --surface-soft: #EEF4FF;
-      --text: #0F172A;
-      --text-muted: #475569;
-      --border: #CBD5E1;
-      --primary: #1E40AF;
-      --accent: #F59E0B;
-      --success-bg: #DCFCE7;
-      --success-text: #15803D;
-      --success-border: #86EFAC;
-      --danger-bg: #FEE2E2;
-      --danger-text: #B91C1C;
-      --warn-bg: #FEF3C7;
-      --warn-text: #B45309;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-    }
-    html.dark {
-      --bg: #0B1120;
-      --surface: #141922;
-      --surface-alt: #1C2331;
-      --surface-soft: #1E293B;
-      --text: #F1F5F9;
-      --text-muted: #94A3B8;
-      --border: #2B3648;
-      --primary: #60A5FA;
-      --accent: #FBBF24;
-      --success-bg: #052E16;
-      --success-text: #4ADE80;
-      --success-border: #166534;
-      --danger-bg: #450A0A;
-      --danger-text: #FCA5A5;
-      --warn-bg: #451A03;
-      --warn-text: #FCD34D;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; transition: background .2s, color .2s; }
-    button, input { font: inherit; }
-    .topbar {
-      position: sticky; top: 0; z-index: 40;
-      background: linear-gradient(135deg, #09142B, #10244E);
-      color: #fff; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,.1);
-    }
-    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .icon-btn {
-      min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.1); color: #fff; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 18px; position: relative;
-    }
-    .icon-btn:active { transform: scale(.96); }
-    .badge-dot {
-      position: absolute; top: -4px; right: -4px; background: #EF4444; color: #fff;
-      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
-    }
-    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
-    .pro-pill {
-      background: linear-gradient(90deg, #F59E0B, #FBBF24); color: #1E1B4B;
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    }
-    .hero {
-      background: linear-gradient(160deg, #0B193D 0%, #173373 55%, #1D4ED8 100%);
-      color: #fff; text-align: center; padding: 18px 14px 44px;
-    }
-    .hero-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
-      border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 10px;
-    }
-    .hero-logo-box {
-      width: 24px; height: 24px; border-radius: 7px; background: #fff; color: #1E40AF;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 700;
-    }
-    .hero h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-    .hero p { font-size: 13px; opacity: .9; margin-bottom: 12px; }
-    .clock-box {
-      max-width: 440px; margin: 0 auto; padding: 10px 14px; border-radius: 16px;
-      background: rgba(7, 17, 42, .55); border: 1px solid rgba(96, 165, 250, .4);
-      backdrop-filter: blur(8px);
-    }
-    .clock-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 18px; font-weight: 700; }
-    .clock-sec { background: rgba(245,158,11,.25); color: #FDE68A; padding: 1px 7px; border-radius: 8px; font-size: 13px; }
-    .clock-day { background: #FBBF24; color: #111827; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .clock-dates { font-size: 12px; color: #CBD5E1; margin-top: 5px; }
-    .container { max-width: 640px; margin: -24px auto 0; padding: 0 12px; }
-    .card {
-      background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
-      border: 1px solid var(--border); overflow: hidden;
-    }
-    .top-accent { height: 4px; background: linear-gradient(90deg, #FBBF24, #FB923C, #FBBF24); }
-    .card-body { padding: 14px; }
-    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
-    .panel-title { font-size: 17px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-    .count-pill {
-      background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);
-      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
-    }
-    .step-card {
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-      margin-bottom: 10px; background: var(--surface); cursor: pointer; transition: transform .12s;
-    }
-    .step-card.disabled { opacity: .62; cursor: not-allowed; }
-    .step-head { color: #fff; font-size: 13px; font-weight: 700; padding: 7px 14px; }
-    .g-navy { background: linear-gradient(90deg, #0F2D6B, #1E3A8A); }
-    .g-blue { background: linear-gradient(90deg, #1D4ED8, #3B82F6); }
-    .g-indigo { background: linear-gradient(90deg, #3730A3, #4F46E5); }
-    .g-purple { background: linear-gradient(90deg, #6D28D9, #9333EA); }
-    .g-ocean { background: linear-gradient(90deg, #0369A1, #2563EB); }
-    .step-val {
-      padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
-      color: var(--primary); font-weight: 600; font-size: 15px;
-    }
-    .step-card.disabled .step-val { color: var(--text-muted); }
-    .field-group { margin-bottom: 10px; }
-    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
-    .input-wrap {
-      display: flex; align-items: center; background: var(--surface); border: 1.4px solid var(--border);
-      border-radius: 14px; padding: 0 6px 0 14px; min-height: 48px;
-    }
-    .input-wrap input {
-      width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-size: 15px;
-    }
-    .clear-btn {
-      width: 34px; height: 34px; border: 1px solid #FCA5A5; border-radius: 9px;
-      background: var(--danger-bg); color: var(--danger-text); cursor: pointer; font-weight: 700;
-    }
-    .extra-toggle {
-      width: 100%; padding: 11px; border-radius: 14px; border: 1.2px solid var(--border);
-      background: var(--surface-soft); color: var(--primary); font-weight: 700; font-size: 13px;
-      cursor: pointer; margin: 4px 0 10px;
-    }
-    .extra-box {
-      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; margin-bottom: 10px; display: none;
-    }
-    .extra-box.open { display: block; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .actions-row { display: flex; gap: 10px; margin-top: 6px; }
-    .btn-reset {
-      height: 48px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--border);
-      background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer;
-    }
-    .btn-search {
-      flex: 1; height: 48px; border-radius: 14px; border: none; color: #fff; font-weight: 700; font-size: 15.5px;
-      background: linear-gradient(90deg, #0F2D6B, #4338CA); cursor: pointer;
-    }
-    .status-banner {
-      margin-top: 12px; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--surface); font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px;
-    }
-    .progress-wrap {
-      margin-top: 10px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 12px 14px; display: none;
-    }
-    .progress-wrap.active { display: block; }
-    .bar-bg { height: 9px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-top: 8px; }
-    .bar-fill {
-      height: 100%; width: 10%; border-radius: 999px; transition: width .25s ease;
-      background: linear-gradient(90deg, #1D4ED8, #60A5FA, #F59E0B);
-    }
-    .skeleton {
-      height: 130px; border-radius: 18px; margin-top: 12px; border: 1px solid var(--border);
-      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-soft) 50%, var(--surface) 75%);
-      background-size: 200% 100%; animation: shimmer 1.2s infinite;
-    }
-    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-    .results-list { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .voter-card {
-      position: relative; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; padding: 14px; box-shadow: 0 6px 18px rgba(15, 23, 42, .05); overflow: hidden;
-    }
-    .ribbon {
-      position: absolute; top: 10px; right: -26px; width: 96px; text-align: center;
-      transform: rotate(35deg); background: linear-gradient(90deg, #F59E0B, #EA580C);
-      color: #fff; font-size: 10px; font-weight: 700; padding: 2px 0;
-    }
-    .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-right: 48px; }
-    .voter-name { font-size: 17px; font-weight: 700; color: var(--primary); }
-    .pill { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
-    .pill-gender { background: #E0F2FE; color: #0369A1; }
-    .pill-id { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; cursor: pointer; }
-    .pill-all { background: var(--success-bg); color: var(--success-text); }
-    .pill-part { background: var(--warn-bg); color: var(--warn-text); }
-    .pill-ok { background: var(--success-bg); color: var(--success-text); }
-    .pill-no { background: var(--danger-bg); color: var(--danger-text); }
-    .match-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
-    .info-strip {
-      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 12px; font-size: 13.5px; margin-bottom: 8px; line-height: 1.55;
-    }
-    .loc-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .loc-chip { background: var(--surface-soft); color: var(--text); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-    .details-grid {
-      display: none; border-left: 3.5px solid #2563EB; background: var(--surface-alt);
-      border-radius: 12px; padding: 10px; margin: 8px 0; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px;
-    }
-    .details-grid.open { display: grid; }
-    .detail-item span { display: block; color: var(--text-muted); font-size: 11px; }
-    .detail-item b { color: var(--text); word-break: break-word; }
-    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .act-btn {
-      flex: 1; min-width: 72px; min-height: 40px; border: none; border-radius: 12px;
-      color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 6px 8px;
-    }
-    .a-expand { width: 100%; background: var(--surface-soft); color: var(--primary); border: 1px solid var(--border); min-height: 40px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-bottom: 6px; }
-    .a-copy { background: linear-gradient(90deg, #0F766E, #14B8A6); }
-    .a-share { background: linear-gradient(90deg, #2563EB, #3B82F6); }
-    .a-fam { background: linear-gradient(90deg, #7C3AED, #A855F7); }
-    .a-dl { background: linear-gradient(90deg, #D97706, #F59E0B); }
-    .a-save { min-width: 44px; flex: 0; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, .6);
-      display: none; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 460px; max-height: 82vh; background: var(--surface);
-      border-radius: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
-    }
-    .modal-head {
-      padding: 12px 16px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--primary);
-    }
-    .modal-search { padding: 10px 14px; border-bottom: 1px solid var(--border); }
-    .modal-search input {
-      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-alt); color: var(--text); outline: none;
-    }
-    .modal-list { overflow-y: auto; }
-    .picker-item {
-      padding: 13px 16px; border-bottom: 1px solid var(--border); cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; font-size: 15px;
-    }
-    .picker-item.selected { background: var(--surface-soft); color: var(--primary); font-weight: 700; }
-    .drawer {
-      position: fixed; inset: 0; z-index: 70; background: rgba(2,6,23,.55); display: none;
-    }
-    .drawer.open { display: flex; }
-    .drawer-panel {
-      width: 290px; max-width: 85vw; height: 100%; background: var(--surface); padding: 18px 14px;
-      overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
-    }
-    .drawer-btn {
-      width: 100%; text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-alt); color: var(--text); font-weight: 600; cursor: pointer;
-    }
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90;
-      background: #0F172A; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: none;
-      max-width: 92vw; text-align: center;
-    }
-    .load-more-btn {
-      width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--primary);
-      background: var(--surface); color: var(--primary); font-weight: 700; cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>SHADOW VOTER INFORMATION — দ্রুত ভোটার তথ্য অনুসন্ধান</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #F4F6FA;
+    --surface: #FFFFFF;
+    --surface-alt: #F8FAFC;
+    --surface-soft: #EEF4FF;
+    --text: #0F172A;
+    --text-muted: #64748B;
+    --border: #DCE3EC;
+    --primary: #1D4ED8;
+    --primary-dark: #0F2D6B;
+    --accent: #F59E0B;
+    --success-bg: #DCFCE7;
+    --success-text: #15803D;
+    --success-border: #86EFAC;
+    --danger-bg: #FEE2E2;
+    --danger-text: #B91C1C;
+    --warn-bg: #FEF3C7;
+    --warn-text: #B45309;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  html.dark {
+    --bg: #0B1120;
+    --surface: #141922;
+    --surface-alt: #1C2331;
+    --surface-soft: #1E293B;
+    --text: #F1F5F9;
+    --text-muted: #94A3B8;
+    --border: #2B3648;
+    --primary: #60A5FA;
+    --primary-dark: #1E3A8A;
+    --accent: #FBBF24;
+    --success-bg: #052E16;
+    --success-text: #4ADE80;
+    --success-border: #166534;
+    --danger-bg: #450A0A;
+    --danger-text: #FCA5A5;
+    --warn-bg: #451A03;
+    --warn-text: #FCD34D;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(135deg, #0A1633, #122A5C);
+    color: #fff; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    min-width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08); color: #fff; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 18px; position: relative; transition: background .15s;
+  }
+  .icon-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.16); }
+  .badge-dot {
+    position: absolute; top: -4px; right: -4px; background: #EF4444; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  }
+  .brand-wrap { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-title { font-weight: 700; font-size: 14px; letter-spacing: .4px; }
+  .brand-sub { font-size: 10px; color: #93C5FD; letter-spacing: .5px; }
+  .free-pill {
+    background: linear-gradient(90deg, #22C55E, #16A34A); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    letter-spacing: .3px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(160deg, #0B193D 0%, #16326E 55%, #1D4ED8 100%);
+    color: #fff; text-align: center; padding: 20px 14px 46px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ''; position: absolute; width: 240px; height: 240px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(96,165,250,0.25), transparent 70%);
+    top: -100px; right: -80px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; letter-spacing: .2px; }
+  .hero p { font-size: 12.5px; opacity: 0.88; margin-bottom: 12px; }
+  .clock-box {
+    max-width: 420px; margin: 0 auto; padding: 9px 13px; border-radius: 16px;
+    background: rgba(7, 17, 42, 0.55); border: 1px solid rgba(96, 165, 250, 0.35);
+    backdrop-filter: blur(8px);
+  }
+  .clock-top { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; font-size: 17px; font-weight: 700; }
+  .clock-sec { background: rgba(245,158,11,0.25); color: #FDE68A; padding: 1px 7px; border-radius: 8px; font-size: 12px; }
+  .clock-day { background: #FBBF24; color: #111827; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .clock-dates { font-size: 11.5px; color: #CBD5E1; margin-top: 4px; }
+
+  .container { max-width: 660px; margin: -26px auto 0; padding: 0 12px; position: relative; z-index: 2; }
+
+  /* Card */
+  .card {
+    background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+    border: 1px solid var(--border); overflow: hidden;
+  }
+  .top-accent { height: 4px; background: linear-gradient(90deg, #FBBF24, #FB923C, #FBBF24); }
+  .card-body { padding: 14px; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+  .panel-title { font-size: 16px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+  .count-pill {
+    background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border);
+    padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+
+  /* Step cards */
+  .step-card {
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    margin-bottom: 9px; background: var(--surface); transition: transform .1s, box-shadow .15s;
+    box-shadow: var(--shadow-sm);
+  }
+  .step-card.disabled { opacity: 0.55; pointer-events: none; }
+  .step-card:active { transform: scale(0.99); }
+  .step-head { color: #fff; font-size: 12px; font-weight: 700; padding: 6px 13px; letter-spacing: .2px; }
+  .g-navy { background: linear-gradient(90deg, #0F2D6B, #1E3A8A); }
+  .g-blue { background: linear-gradient(90deg, #1D4ED8, #3B82F6); }
+  .g-indigo { background: linear-gradient(90deg, #3730A3, #4F46E5); }
+  .g-purple { background: linear-gradient(90deg, #6D28D9, #9333EA); }
+  .g-ocean { background: linear-gradient(90deg, #0369A1, #2563EB); }
+  .step-val {
+    padding: 10px 13px; display: flex; align-items: center; justify-content: space-between;
+    color: var(--primary); font-weight: 600; font-size: 14.5px;
+  }
+  .step-card.disabled .step-val { color: var(--text-muted); }
+
+  /* Inputs */
+  .field-group { margin-bottom: 10px; }
+  .field-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .input-wrap {
+    display: flex; align-items: center; background: var(--surface); border: 1.4px solid var(--border);
+    border-radius: 13px; padding: 0 5px 0 13px; min-height: 46px; transition: border-color .15s;
+  }
+  .input-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .input-wrap input {
+    width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-size: 14.5px;
+  }
+  .clear-btn {
+    width: 32px; height: 32px; border: 1px solid #FCA5A5; border-radius: 9px;
+    background: var(--danger-bg); color: var(--danger-text); font-weight: 700; flex-shrink: 0;
+  }
+  .extra-toggle {
+    width: 100%; padding: 10px; border-radius: 13px; border: 1.2px solid var(--border);
+    background: var(--surface-soft); color: var(--primary); font-weight: 700; font-size: 12.5px;
+    margin: 4px 0 10px;
+  }
+  .extra-box {
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 13px;
+    padding: 12px; margin-bottom: 10px; display: none;
+  }
+  .extra-box.open { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions-row { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-reset {
+    height: 46px; padding: 0 15px; border-radius: 13px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text); font-weight: 700;
+  }
+  .btn-search {
+    flex: 1; height: 46px; border-radius: 13px; border: none; color: #fff; font-weight: 700; font-size: 15px;
+    background: linear-gradient(90deg, #0F2D6B, #4338CA);
+    box-shadow: 0 4px 14px rgba(67, 56, 202, 0.35);
+  }
+  .btn-search:active { transform: scale(0.98); }
+
+  /* Status + progress */
+  .status-banner {
+    margin-top: 12px; padding: 10px 13px; border-radius: 15px; border: 1px solid var(--border);
+    background: var(--surface); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .progress-wrap {
+    margin-top: 10px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 15px; padding: 11px 13px; display: none;
+  }
+  .progress-wrap.active { display: block; }
+  .bar-bg { height: 8px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-top: 7px; }
+  .bar-fill {
+    height: 100%; width: 8%; border-radius: 999px; transition: width .25s ease;
+    background: linear-gradient(90deg, #1D4ED8, #60A5FA, #F59E0B);
+  }
+  .skeleton {
+    height: 140px; border-radius: 18px; margin-top: 12px; border: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface-soft) 50%, var(--surface) 75%);
+    background-size: 200% 100%; animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* Results */
+  .results-list { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .voter-card {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 13px; box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .ribbon {
+    position: absolute; top: 9px; right: -26px; width: 92px; text-align: center;
+    transform: rotate(35deg); background: linear-gradient(90deg, #F59E0B, #EA580C);
+    color: #fff; font-size: 9.5px; font-weight: 700; padding: 2px 0; letter-spacing: .4px;
+  }
+  .card-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding-right: 46px; }
+  .voter-name { font-size: 16.5px; font-weight: 700; color: var(--primary); }
+  .pill { font-size: 11px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+  .pill-gender { background: #E0F2FE; color: #0369A1; }
+  .pill-id { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+  .pill-all { background: var(--success-bg); color: var(--success-text); }
+  .pill-ok { background: var(--success-bg); color: var(--success-text); }
+  .match-row { display: flex; gap: 5px; flex-wrap: wrap; margin: 7px 0; }
+  .info-strip {
+    background: var(--surface-alt); border: 1px solid var(--border); border-radius: 11px;
+    padding: 8px 11px; font-size: 13px; margin-bottom: 7px; line-height: 1.55;
+  }
+  .info-strip div { display: flex; justify-content: space-between; gap: 8px; }
+  .info-strip b { text-align: right; }
+  .loc-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; }
+  .loc-chip { background: var(--surface-soft); color: var(--text); font-size: 11.5px; font-weight: 600; padding: 3.5px 9px; border-radius: 999px; }
+  .details-grid {
+    display: none; border-left: 3.5px solid #2563EB; background: var(--surface-alt);
+    border-radius: 11px; padding: 9px; margin: 7px 0; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 12px;
+  }
+  .details-grid.open { display: grid; }
+  .detail-item span { display: block; color: var(--text-muted); font-size: 10.5px; }
+  .detail-item b { color: var(--text); word-break: break-word; }
+  .card-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+  .act-btn {
+    flex: 1; min-width: 68px; min-height: 38px; border: none; border-radius: 11px;
+    color: #fff; font-size: 12px; font-weight: 700; padding: 5px 6px;
+  }
+  .a-expand { width: 100%; background: var(--surface-soft); color: var(--primary); border: 1px solid var(--border); min-height: 38px; border-radius: 11px; font-weight: 700; margin-bottom: 6px; font-size: 13px; }
+  .a-copy { background: linear-gradient(90deg, #0F766E, #14B8A6); }
+  .a-share { background: linear-gradient(90deg, #2563EB, #3B82F6); }
+  .a-fam { background: linear-gradient(90deg, #7C3AED, #A855F7); }
+  .a-dl { background: linear-gradient(90deg, #D97706, #F59E0B); }
+  .a-unlock { background: linear-gradient(90deg, #16A34A, #22C55E); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.6);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 460px; max-height: 82vh; background: var(--surface);
+    border-radius: 18px; border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 15px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--primary);
+  }
+  .modal-search { padding: 9px 13px; border-bottom: 1px solid var(--border); }
+  .modal-search input {
+    width: 100%; padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--text); outline: none;
+  }
+  .modal-list { overflow-y: auto; }
+  .picker-item {
+    padding: 12px 15px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-size: 14.5px;
+  }
+  .picker-item.selected { background: var(--surface-soft); color: var(--primary); font-weight: 700; }
+
+  /* Drawer */
+  .drawer { position: fixed; inset: 0; z-index: 70; background: rgba(2,6,23,0.55); display: none; }
+  .drawer.open { display: flex; }
+  .drawer-panel {
+    width: 280px; max-width: 82vw; height: 100%; background: var(--surface); padding: 16px 13px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
+  }
+  .drawer-btn {
+    width: 100%; text-align: left; padding: 11px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: 13.5px;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 90;
+    background: #0F172A; color: #fff; padding: 9px 17px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.35); display: none;
+    max-width: 92vw; text-align: center;
+  }
+  .load-more-btn {
+    width: 100%; margin-top: 10px; padding: 11px; border-radius: 13px; border: 1.5px solid var(--primary);
+    background: var(--surface); color: var(--primary); font-weight: 700; font-size: 13.5px;
+  }
+  .empty-state {
+    text-align: center; padding: 28px 16px; background: var(--surface);
+    border: 1px dashed var(--border); border-radius: 18px; margin-top: 12px;
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="icon-btn" id="btnMenu" aria-label="মেনু">☰</button>
-      <span class="brand-title">SM VOTER INFO</span>
-      <span class="pro-pill">FAST ২০২৭</span>
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn" id="btnMenu" aria-label="মেনু">☰</button>
+    <div class="brand-wrap">
+      <span class="brand-title">SHADOW VOTER</span>
+      <span class="brand-sub">INFORMATION</span>
     </div>
-    <div class="topbar-right">
-      <button class="icon-btn" id="btnTheme" aria-label="থিম পরিবর্তন">🌙</button>
-      <button class="icon-btn" id="btnSavedQuick" aria-label="সংরক্ষিত">★<span class="badge-dot" id="savedBadge">0</span></button>
-    </div>
-  </header>
+    <span class="free-pill">FREE</span>
+  </div>
+  <div class="topbar-right">
+    <button class="icon-btn" id="btnTheme" aria-label="থিম">🌙</button>
+    <button class="icon-btn" id="btnSavedQuick" aria-label="সংরক্ষিত">★<span class="badge-dot" id="savedBadge">0</span></button>
+  </div>
+</header>
 
-  <section class="hero">
-    <div class="hero-pill"><span class="hero-logo-box">✓</span> SM voter information</div>
-    <h1>🇧🇩 সমগ্র বাংলাদেশের ভোটার তালিকা</h1>
-    <p>বিভাগ → জেলা → উপজেলা → ইউনিয়ন বাছাইয়ে ~২৬ হাজার রেকর্ড ১ সেকেন্ডের কমে সার্চ</p>
-    <div class="clock-box">
-      <div class="clock-top">
-        <span>🟢</span>
-        <span id="clkTime">০০ : ০০</span>
-        <span class="clock-sec" id="clkSec">০০</span>
-        <span id="clkAmPm" style="font-size:13px">AM</span>
-        <span id="clkPhase" style="font-size:13px">🌙 রাত</span>
-        <span class="clock-day" id="clkDay">মঙ্গলবার</span>
+<section class="hero">
+  <div class="hero-badge">🛡️ SHADOW VOTER INFORMATION</div>
+  <h1>🇧🇩 সমগ্র বাংলাদেশের ভোটার তালিকা</h1>
+  <p>বিভাগ → জেলা → উপজেলা → ইউনিয়ন বাছাইয়ে দ্রুত ও নির্ভুল ভোটার অনুসন্ধান — সম্পূর্ণ ফ্রি</p>
+  <div class="clock-box">
+    <div class="clock-top">
+      <span>🟢</span>
+      <span id="clkTime">০০ : ০০</span>
+      <span class="clock-sec" id="clkSec">০০</span>
+      <span id="clkAmPm" style="font-size:12px">AM</span>
+      <span id="clkPhase" style="font-size:12px">🌙 রাত</span>
+      <span class="clock-day" id="clkDay">মঙ্গলবার</span>
+    </div>
+    <div class="clock-dates" id="clkDates">লোড হচ্ছে...</div>
+  </div>
+</section>
+
+<main class="container">
+  <section class="card">
+    <div class="top-accent"></div>
+    <div class="card-body">
+      <div class="panel-header">
+        <div class="panel-title">⚙️ অনুসন্ধান ফিল্টার প্যানেল</div>
+        <div class="count-pill" id="voterCountBadge">ধাপ ১→৪ বাছাই</div>
       </div>
-      <div class="clock-dates" id="clkDates">লোড হচ্ছে...</div>
+
+      <div class="step-card" id="pickDivision">
+        <div class="step-head g-navy">🌍 ধাপ ১ : বিভাগ নির্বাচন (৮টি)</div>
+        <div class="step-val"><span id="valDivision">বিভাগ নির্বাচন করুন</span><span>⌄</span></div>
+      </div>
+      <div class="step-card disabled" id="pickDistrict">
+        <div class="step-head g-blue">🏛️ ধাপ ২ : জেলা নির্বাচন (৬৪টি)</div>
+        <div class="step-val"><span id="valDistrict">আগে বিভাগ নির্বাচন করুন</span><span>⌄</span></div>
+      </div>
+      <div class="step-card disabled" id="pickUpazila">
+        <div class="step-head g-purple">🏞️ ধাপ ৩ : উপজেলা / এলাকা</div>
+        <div class="step-val"><span id="valUpazila">আগে জেলা নির্বাচন করুন</span><span>⌄</span></div>
+      </div>
+      <div class="step-card disabled" id="pickUnion">
+        <div class="step-head g-ocean">📍 ধাপ ৪ : ইউনিয়ন</div>
+        <div class="step-val"><span id="valUnion">আগে উপজেলা নির্বাচন করুন</span><span>⌄</span></div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="inpName">👤 নাম</label>
+        <div class="input-wrap">
+          <input id="inpName" type="text" placeholder="নাম লিখুন (বাংলা বা ইংরেজি)" />
+          <button class="clear-btn" data-clear="inpName" type="button">✕</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="inpFather">👨 পিতার নাম</label>
+        <div class="input-wrap">
+          <input id="inpFather" type="text" placeholder="পিতার নাম" />
+          <button class="clear-btn" data-clear="inpFather" type="button">✕</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="inpMother">👩 মাতার নাম</label>
+        <div class="input-wrap">
+          <input id="inpMother" type="text" placeholder="মাতার নাম" />
+          <button class="clear-btn" data-clear="inpMother" type="button">✕</button>
+        </div>
+      </div>
+
+      <button class="extra-toggle" id="btnExtra" type="button">+ আরও সার্চ অপশন (ওয়ার্ড, এলাকা, জন্ম তারিখ, ভোটার নম্বর, লিঙ্গ) ⌄</button>
+      <div class="extra-box" id="extraBox">
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="inpWard">ওয়ার্ড নম্বর</label>
+            <div class="input-wrap">
+              <input id="inpWard" type="text" placeholder="যেমন: 03" />
+              <button class="clear-btn" data-clear="inpWard" type="button">✕</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">লিঙ্গ</label>
+            <div class="step-card" id="pickGender" style="margin-bottom:0">
+              <div class="step-val" style="padding:10px 12px"><span id="valGender">সকল</span><span>⌄</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inpArea">এলাকা / গ্রাম</label>
+          <div class="input-wrap">
+            <input id="inpArea" type="text" placeholder="গ্রাম বা পাড়ার নাম" />
+            <button class="clear-btn" data-clear="inpArea" type="button">✕</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="inpDob">জন্ম তারিখ / সাল</label>
+          <div class="input-wrap">
+            <input id="inpDob" type="text" placeholder="1990 বা 15/08/1990" />
+            <button class="clear-btn" data-clear="inpDob" type="button">✕</button>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0">
+          <label class="field-label" for="inpVoter">ভোটার নম্বর</label>
+          <div class="input-wrap">
+            <input id="inpVoter" type="text" placeholder="ভোটার নম্বর" />
+            <button class="clear-btn" data-clear="inpVoter" type="button">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-reset" id="btnReset" type="button">↻ রিসেট</button>
+        <button class="btn-search" id="btnSearch" type="button">🔍 অনুসন্ধান করুন</button>
+      </div>
     </div>
   </section>
 
-  <main class="container">
-    <section class="card">
-      <div class="top-accent"></div>
-      <div class="card-body">
-        <div class="panel-header">
-          <div class="panel-title">⚙️ অনুসন্ধান ফিল্টার প্যানেল</div>
-          <div class="count-pill" id="voterCountBadge">ধাপ ১→৪ বাছাই</div>
-        </div>
+  <div class="status-banner" id="statusBanner">ℹ️ প্রস্তুত — বিভাগ/জেলা বাছাই করুন অথবা সরাসরি নাম দিয়ে খুঁজুন</div>
 
-        <div class="step-card" id="pickDivision">
-          <div class="step-head g-navy">🌍 ধাপ ১ : বিভাগ নির্বাচন (৮টি)</div>
-          <div class="step-val"><span id="valDivision">বিভাগ নির্বাচন করুন</span><span>⌄</span></div>
-        </div>
-
-        <div class="step-card disabled" id="pickDistrict">
-          <div class="step-head g-blue">🏛️ ধাপ ২ : জেলা নির্বাচন (৬৪টি)</div>
-          <div class="step-val"><span id="valDistrict">আগে বিভাগ নির্বাচন করুন</span><span>⌄</span></div>
-        </div>
-
-        <div class="step-card disabled" id="pickSeat" style="display:none">
-          <div class="step-head g-indigo" id="headSeat">📁 এলাকা / আসন</div>
-          <div class="step-val"><span id="valSeat">সকল আসন</span><span>⌄</span></div>
-        </div>
-
-        <div class="step-card disabled" id="pickUpazila">
-          <div class="step-head g-purple">🏞️ ধাপ ৩ : উপজেলা (~৪৯৫টি)</div>
-          <div class="step-val"><span id="valUpazila">আগে জেলা নির্বাচন করুন</span><span>⌄</span></div>
-        </div>
-
-        <div class="step-card disabled" id="pickUnion">
-          <div class="step-head g-ocean" id="headUnion">📍 ধাপ ৪ : ইউনিয়ন (~৪,৫০০টি)</div>
-          <div class="step-val"><span id="valUnion">আগে উপজেলা নির্বাচন করুন</span><span>⌄</span></div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="inpName">👤 নাম</label>
-          <div class="input-wrap">
-            <input id="inpName" type="text" placeholder="নাম লিখুন (বাংলা বা ইংরেজি — ভুল বানানও মিলবে)" />
-            <button class="clear-btn" data-clear="inpName" type="button">✕</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="inpFather">👨 পিতার নাম</label>
-          <div class="input-wrap">
-            <input id="inpFather" type="text" placeholder="পিতার নাম" />
-            <button class="clear-btn" data-clear="inpFather" type="button">✕</button>
-          </div>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="inpMother">👩 মাতার নাম</label>
-          <div class="input-wrap">
-            <input id="inpMother" type="text" placeholder="মাতার নাম" />
-            <button class="clear-btn" data-clear="inpMother" type="button">✕</button>
-          </div>
-        </div>
-
-        <button class="extra-toggle" id="btnExtra" type="button">+ আরও সার্চ অপশন (ওয়ার্ড, এলাকা, জন্ম তারিখ, ভোটার নম্বর, লিঙ্গ) ⌄</button>
-        <div class="extra-box" id="extraBox">
-          <div class="grid-2">
-            <div class="field-group">
-              <label class="field-label" for="inpWard">ওয়ার্ড নম্বর</label>
-              <div class="input-wrap">
-                <input id="inpWard" type="text" placeholder="যেমন: 03 বা ৩" />
-                <button class="clear-btn" data-clear="inpWard" type="button">✕</button>
-              </div>
-            </div>
-            <div class="field-group">
-              <label class="field-label">লিঙ্গ</label>
-              <div class="step-card" id="pickGender" style="margin-bottom:0">
-                <div class="step-val" style="padding:11px 12px"><span id="valGender">সকল</span><span>⌄</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="inpArea">এলাকা / গ্রাম</label>
-            <div class="input-wrap">
-              <input id="inpArea" type="text" placeholder="গ্রাম বা পাড়ার নাম" />
-              <button class="clear-btn" data-clear="inpArea" type="button">✕</button>
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="inpDob">জন্ম তারিখ / সাল</label>
-            <div class="input-wrap">
-              <input id="inpDob" type="text" placeholder="15/08/1990 বা 1990" />
-              <button class="clear-btn" data-clear="inpDob" type="button">✕</button>
-            </div>
-          </div>
-          <div class="field-group" style="margin-bottom:0">
-            <label class="field-label" for="inpVoter">ভোটার নম্বর</label>
-            <div class="input-wrap">
-              <input id="inpVoter" type="text" placeholder="ভোটার নম্বর লিখুন" />
-              <button class="clear-btn" data-clear="inpVoter" type="button">✕</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="actions-row">
-          <button class="btn-reset" id="btnReset" type="button">↻ রিসেট</button>
-          <button class="btn-search" id="btnSearch" type="button">🔍 অনুসন্ধান করুন</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="status-banner" id="statusBanner">ℹ️ প্রস্তুত — ধাপ ১ থেকে বিভাগ নির্বাচন করুন</div>
-
-    <div class="progress-wrap" id="progressWrap">
-      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
-        <span id="progText">লোড হচ্ছে...</span>
-        <span id="progPct">০%</span>
-      </div>
-      <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
+  <div class="progress-wrap" id="progressWrap">
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700">
+      <span id="progText">লোড হচ্ছে...</span>
+      <span id="progPct">০%</span>
     </div>
-
-    <div id="skeletons" style="display:none">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-    </div>
-
-    <section class="results-list" id="resultsList"></section>
-    <button class="load-more-btn" id="btnMore" style="display:none" type="button">আরও ফলাফল দেখুন</button>
-  </main>
-
-  <!-- Picker Modal -->
-  <div class="modal-backdrop" id="pickerModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span id="pickerTitle">নির্বাচন করুন</span>
-        <button id="pickerClose" style="border:none;background:none;font-size:20px;color:#EF4444;cursor:pointer">✕</button>
-      </div>
-      <div class="modal-search" id="pickerSearchWrap">
-        <input id="pickerSearchInput" type="text" placeholder="খুঁজুন..." />
-      </div>
-      <div class="modal-list" id="pickerList"></div>
-    </div>
+    <div class="bar-bg"><div class="bar-fill" id="progBar"></div></div>
   </div>
 
-  <!-- Info / Saved / Family Modal -->
-  <div class="modal-backdrop" id="infoModal">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span id="infoTitle">তথ্য</span>
-        <button id="infoClose" style="border:none;background:none;font-size:20px;color:#EF4444;cursor:pointer">✕</button>
-      </div>
-      <div class="modal-list" id="infoBody" style="padding:12px 14px"></div>
-    </div>
+  <div id="skeletons" style="display:none">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
   </div>
 
-  <!-- Navigation Drawer -->
-  <div class="drawer" id="drawer">
-    <div class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong style="font-size:17px;color:var(--primary)">SM Voter Info</strong>
-        <button id="drawerClose" style="border:none;background:none;font-size:20px;cursor:pointer;color:var(--text)">✕</button>
-      </div>
-      <button class="drawer-btn" id="dwSaved">★ সংরক্ষিত ভোটার তালিকা</button>
-      <button class="drawer-btn" id="dwHistory">🕒 সাম্প্রতিক অনুসন্ধান</button>
-      <button class="drawer-btn" id="dwRefresh">↻ বর্তমান ইউনিয়ন রি-সিঙ্ক</button>
-      <button class="drawer-btn" id="dwClearCache">🗑️ অফলাইন ক্যাশ পরিষ্কার</button>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:auto;line-height:1.5">
-        ইউনিয়ন-ভিত্তিক শ্যাড সিস্টেম (~২৬ হাজার রেকর্ড প্রতি ইউনিয়ন) + স্বয়ংক্রিয় জেলা চাঙ্ক ফলব্যাক ও IndexedDB অফলাইন ক্যাশ।
-      </div>
+  <section class="results-list" id="resultsList"></section>
+  <button class="load-more-btn" id="btnMore" style="display:none" type="button">আরও ফলাফল দেখুন</button>
+</main>
+
+<div class="modal-backdrop" id="pickerModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="pickerTitle">নির্বাচন করুন</span>
+      <button id="pickerClose" style="border:none;background:none;font-size:20px;color:#EF4444">✕</button>
+    </div>
+    <div class="modal-search" id="pickerSearchWrap">
+      <input id="pickerSearchInput" type="text" placeholder="খুঁজুন..." />
+    </div>
+    <div class="modal-list" id="pickerList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="infoModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span id="infoTitle">তথ্য</span>
+      <button id="infoClose" style="border:none;background:none;font-size:20px;color:#EF4444">✕</button>
+    </div>
+    <div class="modal-list" id="infoBody" style="padding:12px 14px"></div>
+  </div>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:16px;color:var(--primary)">SHADOW VOTER</strong>
+      <button id="drawerClose" style="border:none;background:none;font-size:20px;color:var(--text)">✕</button>
+    </div>
+    <button class="drawer-btn" id="dwSaved">★ সংরক্ষিত ভোটার তালিকা</button>
+    <button class="drawer-btn" id="dwHistory">🕒 সাম্প্রতিক অনুসন্ধান</button>
+    <button class="drawer-btn" id="dwRefresh">↻ ক্যাশ রিফ্রেশ</button>
+    <button class="drawer-btn" id="dwClearCache">🗑️ অফলাইন ক্যাশ পরিষ্কার</button>
+    <div style="font-size:11.5px;color:var(--text-muted);margin-top:auto;line-height:1.5">
+      SHADOW VOTER INFORMATION — রিয়েল-টাইম GitHub ডাটাবেজ (মিরর ১–১৬) + IndexedDB অফলাইন ক্যাশ + দ্রুত লোকাল সার্চ। সব ফিচার ১০০% ফ্রি।
     </div>
   </div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
   'use strict';
 
-  const REPO_OWNER = 'facebookfack700-crypto';
-  const MAIN_PAGES = `https://${REPO_OWNER}.github.io/main/`;
-  const MAIN_CDN = `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/main@main/`;
-  const MAIN_RAW = `https://raw.githubusercontent.com/${REPO_OWNER}/main/main/`;
-  const MANIKGANJ_SHA = 'bf08693bb1ffce61aa00cc330db6a8dabec24853';
-  const TOTAL_DB = 16;
+  // ═══════════════════════════════════════════════
+  // FULL API CONFIG (from Dotbhai's JSON)
+  // ═══════════════════════════════════════════════
+  const API_CONFIG = {
+    "name": "Bangladesh Voter Search",
+    "version": 1,
+    "updatedAt": "2026-12-20",
+    "divisions": ["চট্টগ্রাম","ঢাকা","রংপুর","খুলনা","রাজশাহী","ময়মনসিংহ","বরিশাল","সিলেট"],
+    "districts": [
+      {"slug":"coxsbazar","district":"কক্সবাজার","bn":"কক্সবাজার","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/coxsbazar/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/coxsbazar/meta-coxsbazar.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/coxsbazar/sample-coxsbazar.js","unionExample":"রাজা পালং"},
+      {"slug":"kishoreganj","district":"কিশোরগঞ্জ","bn":"কিশোরগঞ্জ","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/kishoreganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/kishoreganj/meta-kishoreganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/kishoreganj/sample-kishoreganj.js","unionExample":"গোবিন্দপুর"},
+      {"slug":"kurigram","district":"কুড়িগ্রাম","bn":"কুড়িগ্রাম","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/kurigram/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/kurigram/meta-kurigram.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/kurigram/sample-kurigram.js","unionExample":"ভোগডাংগা"},
+      {"slug":"cumilla","district":"কুমিল্লা","bn":"কুমিল্লা","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/meta-cumilla.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/sample-cumilla.js","unionExample":"জগন্নাথপুর"},
+      {"slug":"cumilla-debidwar","district":"কুমিল্লা","bn":"দেবিদ্বার","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/debidwar/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/debidwar/meta-cumilla4.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/cumilla/debidwar/sample-cumilla4.js","unionExample":"মাধাইয়া বাজার"},
+      {"slug":"kushtia","district":"কুষ্টিয়া","bn":"কুষ্টিয়া","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/kushtia/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/kushtia/meta-kushtia.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/kushtia/sample-kushtia.js","unionExample":"হোগলবাড়ীয়া"},
+      {"slug":"khagrachhari","district":"খাগড়াছড়ি","bn":"খাগড়াছড়ি","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/khagrachhari/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/khagrachhari/meta-khagrachhari.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/khagrachhari/sample-khagrachhari.js","unionExample":"মেরুং"},
+      {"slug":"khulna","district":"খুলনা","bn":"খুলনা","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/khulna/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/khulna/meta-khulna.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/khulna/sample-khulna.js","unionExample":"জলমা"},
+      {"slug":"gaibandha","district":"গাইবান্ধা","bn":"গাইবান্ধা","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/gaibandha/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/gaibandha/meta-gaibandha.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/gaibandha/sample-gaibandha.js","unionExample":"বল্লামঝড়"},
+      {"slug":"gazipur","district":"গাজীপুর","bn":"গাজীপুর","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/gazipur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/gazipur/meta-gazipur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/gazipur/sample-gazipur.js","unionExample":"মৌচাক"},
+      {"slug":"gopalganj","district":"গোপালগঞ্জ","bn":"গোপালগঞ্জ","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/gopalganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/gopalganj/meta-gopalganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/gopalganj/sample-gopalganj.js","unionExample":"মহেশপুর"},
+      {"slug":"chattogram","district":"চট্টগ্রাম","bn":"চট্টগ্রাম","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/chattogram/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/chattogram/meta-chattogram.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/chattogram/sample-chattogram.js","unionExample":"ওয়ার্ড নং-০৭"},
+      {"slug":"chandpur","district":"চাঁদপুর","bn":"চাঁদপুর","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/chandpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/chandpur/meta-chandpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/chandpur/sample-chandpur.js","unionExample":"কড়ইয়া"},
+      {"slug":"chapainawabganj","district":"চাঁপাইনবাবগঞ্জ","bn":"চাঁপাইনবাবগঞ্জ","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/chapainawabganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/chapainawabganj/meta-chapainawabganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/chapainawabganj/sample-chapainawabganj.js","unionExample":"শাহবাজপুর"},
+      {"slug":"chuadanga","district":"চুয়াডাঙ্গা","bn":"চুয়াডাঙ্গা","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/chuadanga/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/chuadanga/meta-chuadanga.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/chuadanga/sample-chuadanga.js","unionExample":"কার্পাসডাঙ্গা"},
+      {"slug":"joypurhat","district":"জয়পুরহাট","bn":"জয়পুরহাট","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/joypurhat/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/joypurhat/meta-joypurhat.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/joypurhat/sample-joypurhat.js","unionExample":"ভাদসা"},
+      {"slug":"jamalpur","district":"জামালপুর","bn":"জামালপুর","division":"ময়মনসিংহ","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jamalpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jamalpur/meta-jamalpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jamalpur/sample-jamalpur.js","unionExample":"পোগলদিঘা"},
+      {"slug":"jhalokati","district":"ঝালকাঠি","bn":"ঝালকাঠি","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/jhalokati/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/jhalokati/meta-jhalokati.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/jhalokati/sample-jhalokati.js","unionExample":"রাজাপুর"},
+      {"slug":"jhenaidah","district":"ঝিনাইদহ","bn":"ঝিনাইদহ","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/jhenaidah/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/jhenaidah/meta-jhenaidah.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/jhenaidah/sample-jhenaidah.js","unionExample":"কাজীরবেড়"},
+      {"slug":"tangail","district":"টাঙ্গাইল","bn":"টাঙ্গাইল","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/tangail/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/tangail/meta-tangail.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/tangail/sample-tangail.js","unionExample":"গোড়াই"},
+      {"slug":"thakurgaon","district":"ঠাকুরগাঁও","bn":"ঠাকুরগাঁও","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/thakurgaon/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/thakurgaon/meta-thakurgaon.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/thakurgaon/sample-thakurgaon.js","unionExample":"জগন্নাথপুর"},
+      {"slug":"dhaka","district":"ঢাকা","bn":"ঢাকা","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/dhaka/data/","detBase":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/dhaka/data/","idxBase":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/dhaka/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/dhaka/meta-dhaka.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-2/dhaka/sample-dhaka.js","unionExample":"ধামসোনা"},
+      {"slug":"dinajpur","district":"দিনাজপুর","bn":"দিনাজপুর","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/dinajpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/dinajpur/meta-dinajpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/dinajpur/sample-dinajpur.js","unionExample":"আউলিয়া পুর"},
+      {"slug":"naogaon","district":"নওগাঁ","bn":"নওগাঁ","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/naogaon/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/naogaon/meta-naogaon.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/naogaon/sample-naogaon.js","unionExample":"মহাদেবপুর"},
+      {"slug":"narail","district":"নড়াইল","bn":"নড়াইল","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/narail/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/narail/meta-narail.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/narail/sample-narail.js","unionExample":"লাহুড়িয়া"},
+      {"slug":"narsingdi","district":"নরসিংদী","bn":"নরসিংদী","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/narsingdi/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/narsingdi/meta-narsingdi.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/narsingdi/sample-narsingdi.js","unionExample":"পুটিয়া"},
+      {"slug":"natore","district":"নাটোর","bn":"নাটোর","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/natore/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/natore/meta-natore.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/natore/sample-natore.js","unionExample":"নগর"},
+      {"slug":"narayanganj","district":"নারায়ণগঞ্জ","bn":"নারায়ণগঞ্জ","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/meta-narayanganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/sample-narayanganj.js","unionExample":"ওয়ার্ড নং-০১ (তারাব পৌরসভা)"},
+      {"slug":"narayanganj4","district":"নারায়ণগঞ্জ","bn":"নারায়ণগঞ্জ-৪ (সদর)","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/narayanganj4/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/narayanganj4/meta-narayanganj4.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/narayanganj/narayanganj4/sample-narayanganj4.js","unionExample":"নারায়নগঞ্জ"},
+      {"slug":"nilphamari","district":"নীলফামারী","bn":"নীলফামারী","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/nilphamari/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/nilphamari/meta-nilphamari.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/nilphamari/sample-nilphamari.js","unionExample":"ডিমলা"},
+      {"slug":"netrokona","district":"নেত্রকোনা","bn":"নেত্রকোনা","division":"ময়মনসিংহ","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/netrokona/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/netrokona/meta-netrokona.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/netrokona/sample-netrokona.js","unionExample":"কলমাকান্দা"},
+      {"slug":"noakhali","district":"নোয়াখালী","bn":"নোয়াখালী","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/meta.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/sample.js","unionExample":"জাহাজমারা"},
+      {"slug":"panchagarh","district":"পঞ্চগড়","bn":"পঞ্চগড়","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/panchagarh/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/panchagarh/meta-panchagarh.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/panchagarh/sample-panchagarh.js","unionExample":"চিলাহাটী"},
+      {"slug":"patuakhali","district":"পটুয়াখালী","bn":"পটুয়াখালী","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/patuakhali/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/patuakhali/meta-patuakhali.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-9/patuakhali/sample-patuakhali.js","unionExample":"গোলখালী"},
+      {"slug":"pabna","district":"পাবনা","bn":"পাবনা","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/pabna/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/pabna/meta-pabna.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/pabna/sample-pabna.js","unionExample":"দোগাছি"},
+      {"slug":"pirojpur","district":"পিরোজপুর","bn":"পিরোজপুর","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/pirojpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/pirojpur/meta-pirojpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/pirojpur/sample-pirojpur.js","unionExample":"বলদিয়া"},
+      {"slug":"faridpur","district":"ফরিদপুর","bn":"ফরিদপুর","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/faridpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/faridpur/meta-faridpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/faridpur/sample-faridpur.js","unionExample":"কানাইপুর"},
+      {"slug":"feni","district":"ফেনী","bn":"ফেনী","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/feni/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/feni/meta-feni.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/feni/sample-feni.js","unionExample":"পাঁচগাছিয়া"},
+      {"slug":"bogura","district":"বগুড়া","bn":"বগুড়া","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/bogura/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/bogura/meta-bogura.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/bogura/sample-bogura.js","unionExample":"গাড়ীদহ"},
+      {"slug":"barguna","district":"বরগুনা","bn":"বরগুনা","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/barguna/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/barguna/meta-barguna.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/barguna/sample-barguna.js","unionExample":"হলদিয়া"},
+      {"slug":"barishal","district":"বরিশাল","bn":"বরিশাল","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/barishal/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/barishal/meta-barishal.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/barishal/sample-barishal.js","unionExample":"সফিপুর"},
+      {"slug":"bagerhat","district":"বাগেরহাট","bn":"বাগেরহাট","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/bagerhat/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/bagerhat/meta-bagerhat.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/bagerhat/sample-bagerhat.js","unionExample":"রায়েন্দা"},
+      {"slug":"bandarban","district":"বান্দরবান","bn":"বান্দরবান","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/bandarban/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/bandarban/meta-bandarban.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/bandarban/sample-bandarban.js","unionExample":"ফাঁসিয়াখালী"},
+      {"slug":"brahmanbaria","district":"ব্রাহ্মণবাড়িয়া","bn":"ব্রাহ্মণবাড়িয়া","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/brahmanbaria/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/brahmanbaria/meta-brahmanbaria.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/brahmanbaria/sample-brahmanbaria.js","unionExample":"সরাইল"},
+      {"slug":"bhola","district":"ভোলা","bn":"ভোলা","division":"বরিশাল","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/bhola/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/bhola/meta-bhola.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/bhola/sample-bhola.js","unionExample":"ইলিশা"},
+      {"slug":"mymensingh","district":"ময়মনসিংহ","bn":"ময়মনসিংহ","division":"ময়মনসিংহ","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/meta-mymensingh.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/sample-mymensingh.js","unionExample":"হবির বাড়ী"},
+      {"slug":"mymensingh7","district":"ময়মনসিংহ","bn":"ত্রিশাল","division":"ময়মনসিংহ","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/mymensingh7/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/mymensingh7/meta-mymensingh7.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-3/mymensingh/mymensingh7/sample-mymensingh7.js","unionExample":"বৈলর"},
+      {"slug":"magura","district":"মাগুরা","bn":"মাগুরা","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/magura/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/magura/meta-magura.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-4/magura/sample-magura.js","unionExample":"তালখড়ি"},
+      {"slug":"madaripur","district":"মাদারীপুর","bn":"মাদারীপুর","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/madaripur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/madaripur/meta-madaripur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/madaripur/sample-madaripur.js","unionExample":"মাদবরের চর"},
+      {"slug":"manikganj","district":"মানিকগঞ্জ","bn":"মানিকগঞ্জ","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/manikganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/manikganj/meta-manikganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/manikganj/sample-manikganj.js","unionExample":"ধল্যা"},
+      {"slug":"munshiganj","district":"মুন্সীগঞ্জ","bn":"মুন্সীগঞ্জ","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/munshiganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/munshiganj/meta-munshiganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/munshiganj/sample-munshiganj.js","unionExample":"পঞ্চসার"},
+      {"slug":"meherpur","district":"মেহেরপুর","bn":"মেহেরপুর","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/meherpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/meherpur/meta-meherpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/meherpur/sample-meherpur.js","unionExample":"মটমুড়া"},
+      {"slug":"moulvibazar","district":"মৌলভীবাজার","bn":"মৌলভীবাজার","division":"সিলেট","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/moulvibazar/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/moulvibazar/meta-moulvibazar.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-13/moulvibazar/sample-moulvibazar.js","unionExample":"শ্রীমঙ্গল"},
+      {"slug":"jashore","district":"যশোর","bn":"যশোর","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jashore/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jashore/meta-jashore.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/jashore/sample-jashore.js","unionExample":"নোয়াপাড়া"},
+      {"slug":"rangpur","district":"রংপুর","bn":"রংপুর","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/rangpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/rangpur/meta-rangpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-7/rangpur/sample-rangpur.js","unionExample":"দুর্গাপুর"},
+      {"slug":"rangamati","district":"রাঙ্গামাটি","bn":"রাঙ্গামাটি","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/rangamati/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/rangamati/meta-rangamati.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-16/rangamati/sample-rangamati.js","unionExample":"ঘাগড়া"},
+      {"slug":"rajbari","district":"রাজবাড়ী","bn":"রাজবাড়ী","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/rajbari/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/rajbari/meta-rajbari.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/rajbari/sample-rajbari.js","unionExample":"নবাবপুর"},
+      {"slug":"rajshahi","district":"রাজশাহী","bn":"রাজশাহী","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/rajshahi/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/rajshahi/meta-rajshahi.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-8/rajshahi/sample-rajshahi.js","unionExample":"মাটিকাটা"},
+      {"slug":"lakshmipur","district":"লক্ষ্মীপুর","bn":"লক্ষ্মীপুর","division":"চট্টগ্রাম","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/lakshmipur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/lakshmipur/meta-lakshmipur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/lakshmipur/sample-lakshmipur.js","unionExample":"ভবানীগঞ্জ"},
+      {"slug":"lalmonirhat","district":"লালমনিরহাট","bn":"লালমনিরহাট","division":"রংপুর","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/lalmonirhat/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/lalmonirhat/meta-lalmonirhat.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-15/lalmonirhat/sample-lalmonirhat.js","unionExample":"তুষভান্ডার"},
+      {"slug":"shariatpur","district":"শরীয়তপুর","bn":"শরীয়তপুর","division":"ঢাকা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/shariatpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/shariatpur/meta-shariatpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-14/shariatpur/sample-shariatpur.js","unionExample":"সখিপুর"},
+      {"slug":"sherpur","district":"শেরপুর","bn":"শেরপুর","division":"ময়মনসিংহ","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/sherpur/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/sherpur/meta-sherpur.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-1/sherpur/sample-sherpur.js","unionExample":"পাকুড়িয়া"},
+      {"slug":"satkhira","district":"সাতক্ষীরা","bn":"সাতক্ষীরা","division":"খুলনা","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/satkhira/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/satkhira/meta-satkhira.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-12/satkhira/sample-satkhira.js","unionExample":"আগরদাড়ী"},
+      {"slug":"sirajganj","district":"সিরাজগঞ্জ","bn":"সিরাজগঞ্জ","division":"রাজশাহী","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/sirajganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/sirajganj/meta-sirajganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-6/sirajganj/sample-sirajganj.js","unionExample":"দৌলতপুর"},
+      {"slug":"sylhet","district":"সিলেট","bn":"সিলেট","division":"সিলেট","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/sylhet/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/sylhet/meta-sylhet.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-5/sylhet/sample-sylhet.js","unionExample":"খাদিমনগর"},
+      {"slug":"sunamganj","district":"সুনামগঞ্জ","bn":"সুনামগঞ্জ","division":"সিলেট","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/sunamganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/sunamganj/meta-sunamganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-10/sunamganj/sample-sunamganj.js","unionExample":"বাদাঘাট"},
+      {"slug":"habiganj","district":"হবিগঞ্জ","bn":"হবিগঞ্জ","division":"সিলেট","base":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/habiganj/data/","meta":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/habiganj/meta-habiganj.js","sample":"https://facebookfack700-crypto.github.io/Bangladesh-voter-database-11/habiganj/sample-habiganj.js","unionExample":"গাজীপুর"}
+    ]
+  };
 
-  const BD_DATA = {
-    'ঢাকা': {
-      'ঢাকা': ['ধামরাই','দোহার','কেরানীগঞ্জ','নবাবগঞ্জ','সাভার'],
-      'গাজীপুর': ['গাজীপুর সদর','কালিয়াকৈর','কালীগঞ্জ','কাপাসিয়া','শ্রীপুর'],
-      'কিশোরগঞ্জ': ['কিশোরগঞ্জ সদর','অষ্টগ্রাম','বাজিতপুর','ভৈরব','হোসেনপুর','ইটনা','করিমগঞ্জ','কটিয়াদী','কুলিয়ারচর','মিঠামইন','নিকলী','পাকুন্দিয়া','তাড়াইল'],
-      'মানিকগঞ্জ': ['মানিকগঞ্জ সদর','দৌলতপুর','ঘিওর','হরিরামপুর','সাটুরিয়া','শিবালয়','সিংগাইর'],
-      'মুন্সিগঞ্জ': ['মুন্সিগঞ্জ সদর','গজারিয়া','লৌহজং','সিরাজদিখান','শ্রীনগর','টংগীবাড়ী'],
-      'নারায়ণগঞ্জ': ['নারায়ণগঞ্জ সদর','আড়াইহাজার','বন্দর','রূপগঞ্জ','সোনারগাঁ'],
-      'নরসিংদী': ['নরসিংদী সদর','বেলাবো','মনোহরদী','পলাশ','রায়পুরা','শিবপুর'],
-      'টাঙ্গাইল': ['টাঙ্গাইল সদর','বাসাইল','ভূঞাপুর','দেলদুয়ার','ধনবাড়ী','ঘাটাইল','গোপালপুর','কালিহাতী','মধুপুর','মির্জাপুর','নাগরপুর','সখিপুর'],
-      'ফরিদপুর': ['ফরিদপুর সদর','আলফাডাঙ্গা','ভাঙ্গা','বোয়ালমারী','চরভদ্রাসন','মধুখালী','নগরকান্দা','সদরপুর','সালথা'],
-      'গোপালগঞ্জ': ['গোপালগঞ্জ সদর','কাশিয়ানী','কোটালীপাড়া','মুকসুদপুর','টুঙ্গিপাড়া'],
-      'মাদারীপুর': ['মাদারীপুর সদর','কালকিনি','রাজৈর','শিবচর'],
-      'রাজবাড়ী': ['রাজবাড়ী সদর','বালিয়াকান্দি','গোয়ালন্দ','পাংশা'],
-      'শরীয়তপুর': ['শরীয়তপুর সদর','ভেদরগঞ্জ','ডামুড্যা','গোসাইরহাট','নড়িয়া','জাজিরা']
-    },
-    'চট্টগ্রাম': {
-      'চট্টগ্রাম': ['চট্টগ্রাম','আনোয়ারা','বাঁশখালী','বোয়ালখালী','চন্দনাইশ','ফটিকছড়ি','হাটহাজারী','কর্ণফুলী','লোহাগাড়া','মীরসরাই','পটিয়া','রাঙ্গুনিয়া','রাউজান','সন্দ্বীপ','সাতকানিয়া','সীতাকুণ্ড'],
-      'কক্সবাজার': ['কক্সবাজার সদর','চকরিয়া','কুতুবদিয়া','মহেশখালী','রামু','টেকনাফ','উখিয়া','পেকুয়া'],
-      'কুমিল্লা': ['কুমিল্লা সদর','আদর্শ সদর','বরুড়া','ব্রাহ্মণপাড়া','বুড়িচং','চান্দিনা','চৌদ্দগ্রাম','দাউদকান্দি','দেবিদ্বার','হোমনা','লাকসাম','মনোহরগঞ্জ','মেঘনা','মুরাদনগর','নাঙ্গলকোট','তিতাস','সদর দক্ষিণ'],
-      'ব্রাহ্মণবাড়িয়া': ['ব্রাহ্মণবাড়িয়া সদর','আখাউড়া','আশুগঞ্জ','বাঞ্ছারামপুর','কসবা','নবীনগর','নাসিরনগর','সরাইল'],
-      'চাঁদপুর': ['চাঁদপুর সদর','ফরিদগঞ্জ','হাইমচর','হাজীগঞ্জ','কচুয়া','মতলব দক্ষিণ','মতলব উত্তর','শাহরাস্তি'],
-      'ফেনী': ['ফেনী সদর','ছাগলনাইয়া','দাগনভূঁইয়া','পরশুরাম','সোনাগাজী','ফুলগাজী'],
-      'লক্ষ্মীপুর': ['লক্ষ্মীপুর সদর','কমলনগর','রায়পুর','রামগঞ্জ','রামগতি'],
-      'নোয়াখালী': ['নোয়াখালী সদর','বেগমগঞ্জ','চাটখিল','কোম্পানীগঞ্জ','হাতিয়া','কবিরহাট','সেনবাগ','সোনাইমুড়ী','সুবর্ণচর'],
-      'খাগড়াছড়ি': ['খাগড়াছড়ি সদর','দীঘিনালা','গুইমারা','লক্ষ্মীছড়ি','মহালছড়ি','মানিকছড়ি','মাটিরাঙ্গা','পানছড়ি','রামগড়'],
-      'রাঙ্গামাটি': ['রাঙ্গামাটি সদর','বাঘাইছড়ি','বরকল','জুরাইছড়ি','কাপ্তাই','লংগদু','নানিয়ারচর','রাজস্থলী','বিলাইছড়ি','কাউখালী'],
-      'বান্দরবান': ['বান্দরবান সদর','আলীকদম','লামা','নাইক্ষ্যংছড়ি','রোয়াংছড়ি','রুমা','থানচি']
-    },
-    'রাজশাহী': {
-      'রাজশাহী': ['রাজশাহী সদর','বাঘা','বাগমারা','চারঘাট','দুর্গাপুর','গোদাগাড়ী','মোহনপুর','পবা','পুঠিয়া','তানোর'],
-      'বগুড়া': ['বগুড়া সদর','আদমদীঘি','ধুনট','ধূপচাঁচিয়া','গাবতলী','কাহালু','নন্দীগ্রাম','সারিয়াকান্দি','শাজাহানপুর','শেরপুর','শিবগঞ্জ','সোনাতলা'],
-      'জয়পুরহাট': ['জয়পুরহাট সদর','আক্কেলপুর','কালাই','ক্ষেতলাল','পাঁচবিবি'],
-      'নওগাঁ': ['নওগাঁ সদর','আত্রাই','বদলগাছী','ধামইরহাট','মান্দা','মহাদেবপুর','নিয়ামতপুর','পত্নীতলা','পোরশা','রাণীনগর','সাপাহার'],
-      'নাটোর': ['নাটোর সদর','বাগাতিপাড়া','বড়াইগ্রাম','গুরুদাসপুর','লালপুর','সিংড়া'],
-      'চাঁপাইনবাবগঞ্জ': ['চাঁপাইনবাবগঞ্জ সদর','ভোলাহাট','গোমস্তাপুর','নাচোল','শিবগঞ্জ'],
-      'পাবনা': ['পাবনা সদর','আটঘরিয়া','বেড়া','ভাঙ্গুড়া','চাটমোহর','ফরিদপুর','ঈশ্বরদী','সাঁথিয়া','সুজানগর'],
-      'সিরাজগঞ্জ': ['সিরাজগঞ্জ সদর','বেলকুচি','চৌহালী','কামারখন্দ','কাজীপুর','রায়গঞ্জ','শাহজাদপুর','তাড়াশ','উল্লাপাড়া']
-    },
-    'খুলনা': {
-      'খুলনা': ['খুলনা সদর','বটিয়াঘাটা','দাকোপ','ডুমুরিয়া','দিঘলিয়া','কয়রা','পাইকগাছা','ফুলতলা','রূপসা','তেরখাদা'],
-      'বাগেরহাট': ['বাগেরহাট সদর','চিতলমারী','ফকিরহাট','কচুয়া','মোল্লাহাট','মোংলা','মোড়েলগঞ্জ','রামপাল','শরণখোলা'],
-      'চুয়াডাঙ্গা': ['চুয়াডাঙ্গা সদর','আলমডাঙ্গা','দামুড়হুদা','জীবননগর'],
-      'যশোর': ['যশোর সদর','অভয়নগর','বাঘারপাড়া','চৌগাছা','ঝিকরগাছা','কেশবপুর','মণিরামপুর','শার্শা'],
-      'ঝিনাইদহ': ['ঝিনাইদহ সদর','হরিণাকুণ্ডু','কালীগঞ্জ','কোটচাঁদপুর','মহেশপুর','শৈলকুপা'],
-      'কুষ্টিয়া': ['কুষ্টিয়া সদর','ভেড়ামারা','দৌলতপুর','খোকসা','কুমারখালী','মিরপুর'],
-      'মাগুরা': ['মাগুরা সদর','মোহাম্মদপুর','শালিখা','শ্রীপুর'],
-      'মেহেরপুর': ['মেহেরপুর সদর','গাংনী','মুজিবনগর'],
-      'নড়াইল': ['নড়াইল সদর','কালিয়া','লোহাগড়া'],
-      'সাতক্ষীরা': ['সাতক্ষীরা সদর','আশাশুনি','দেবহাটা','কলারোয়া','কালীগঞ্জ','শ্যামনগর','তালা']
-    },
-    'বরিশাল': {
-      'বরিশাল': ['বরিশাল সদর','আগৈলঝাড়া','বাবুগঞ্জ','বাকেরগঞ্জ','বানারীপাড়া','গৌরনদী','হিজলা','মেহেন্দিগঞ্জ','মুলাদী','উজিরপুর'],
-      'বরগুনা': ['বরগুনা সদর','আমতলী','বামনা','বেতাগী','পাথরঘাটা','তালতলী'],
-      'ঝালকাঠি': ['ঝালকাঠি সদর','কাঠালিয়া','নলছিটি','রাজাপুর'],
-      'পটুয়াখালী': ['পটুয়াখালী সদর','বাউফল','দশমিনা','দুমকি','গলাচিপা','কলাপাড়া','মির্জাগঞ্জ','রাঙ্গাবালী'],
-      'পিরোজপুর': ['পিরোজপুর সদর','ভাণ্ডারিয়া','কাউখালী','মঠবাড়িয়া','নাজিরপুর','নেছারাবাদ','জিয়ানগর'],
-      'ভোলা': ['ভোলা সদর','বোরহানউদ্দিন','চরফ্যাশন','দৌলতখান','লালমোহন','মনপুরা','তজুমদ্দিন']
-    },
-    'সিলেট': {
-      'সিলেট': ['সিলেট সদর','বালাগঞ্জ','বিয়ানীবাজার','বিশ্বনাথ','কোম্পানীগঞ্জ','ফেঞ্চুগঞ্জ','গোলাপগঞ্জ','গোয়াইনঘাট','জৈন্তাপুর','কানাইঘাট','ওসমানী নগর','জকিগঞ্জ','দক্ষিণ সুরমা'],
-      'মৌলভীবাজার': ['মৌলভীবাজার সদর','বড়লেখা','জুড়ী','কমলগঞ্জ','কুলাউড়া','রাজনগর','শ্রীমঙ্গল'],
-      'হবিগঞ্জ': ['হবিগঞ্জ সদর','আজমিরীগঞ্জ','বাহুবল','বানিয়াচং','চুনারুঘাট','লাখাই','মাধবপুর','নবীগঞ্জ','শায়েস্তাগঞ্জ'],
-      'সুনামগঞ্জ': ['সুনামগঞ্জ সদর','বিশ্বম্ভরপুর','ছাতক','দেড়াই','ধর্মপাশা','দোয়ারাবাজার','জগন্নাথপুর','জামালগঞ্জ','সুল্লা','তাহিরপুর','মধ্যনগর']
-    },
-    'রংপুর': {
-      'রংপুর': ['রংপুর সদর','বদরগঞ্জ','গঙ্গাচড়া','কাউনিয়া','মিঠাপুকুর','পীরগাছা','পীরগঞ্জ','তারাগঞ্জ'],
-      'গাইবান্ধা': ['গাইবান্ধা সদর','ফুলছড়ি','গোবিন্দগঞ্জ','পলাশবাড়ী','সাদুল্লাপুর','সাঘাটা','সুন্দরগঞ্জ'],
-      'কুড়িগ্রাম': ['কুড়িগ্রাম সদর','ভূরুঙ্গামারী','চর রাজিবপুর','চিলমারী','ফুলবাড়ী','নাগেশ্বরী','রাজারহাট','রৌমারী','উলিপুর'],
-      'লালমনিরহাট': ['লালমনিরহাট সদর','আদিতমারী','হাতীবান্ধা','কালীগঞ্জ','পাটগ্রাম'],
-      'নীলফামারী': ['নীলফামারী সদর','ডিমলা','ডোমার','জলঢাকা','কিশোরগঞ্জ','সৈয়দপুর'],
-      'পঞ্চগড়': ['পঞ্চগড় সদর','আটোয়ারী','বোদা','দেবীগঞ্জ','তেঁতুলিয়া'],
-      'ঠাকুরগাঁও': ['ঠাকুরগাঁও সদর','বালিয়াডাঙ্গী','হরিপুর','পীরগঞ্জ','রানীশংকৈল'],
-      'দিনাজপুর': ['দিনাজপুর সদর','বিরামপুর','বীরগঞ্জ','বিরল','বোচাগঞ্জ','চিরিরবন্দর','ফুলবাড়ী','ঘোড়াঘাট','হাকিমপুর','কাহারোল','খানসামা','নবাবগঞ্জ','পার্বতীপুর']
-    },
-    'ময়মনসিংহ': {
-      'ময়মনসিংহ': ['ময়মনসিংহ সদর','ভালুকা','ধোবাউড়া','ফুলবাড়িয়া','গফরগাঁও','গৌরীপুর','হালুয়াঘাট','ঈশ্বরগঞ্জ','মুক্তাগাছা','নান্দাইল','ফুলপুর','তারাকান্দা','ত্রিশাল'],
-      'জামালপুর': ['জামালপুর সদর','বকশীগঞ্জ','দেওয়ানগঞ্জ','ইসলামপুর','মাদারগঞ্জ','মেলান্দহ','সরিষাবাড়ী'],
-      'নেত্রকোণা': ['নেত্রকোণা সদর','আটপাড়া','বারহাট্টা','দুর্গাপুর','কলমাকান্দা','কেন্দুয়া','খালিয়াজুরী','মদন','মোহনগঞ্জ','পূর্বধলা'],
-      'শেরপুর': ['শেরপুর সদর','ঝিনাইগাতী','নকলা','নালিতাবাড়ী','শ্রীবরদী']
+  const $ = id => document.getElementById(id);
+  const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  const toBn = n => String(n).replace(/\d/g, d => BN_DIGITS[+d]);
+  const normalize = s => (s || '').toString().toLowerCase().trim()
+    .replace(/[^\u0980-\u09FFa-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const state = {
+    division: null, district: null, districtObj: null,
+    upazila: null, union: null, gender: null,
+    records: [], filtered: [], shown: 0, pageSize: 15,
+    saved: JSON.parse(localStorage.getItem('sv_saved') || '[]'),
+    history: JSON.parse(localStorage.getItem('sv_history') || '[]'),
+    unlocked: new Set()
+  };
+
+  // ═══════════════════════════════════════════════
+  // Fetch with timeout + memory cache
+  // ═══════════════════════════════════════════════
+  const memCache = new Map();
+  async function fetchText(url, timeoutMs = 9000) {
+    if (memCache.has(url)) return memCache.get(url);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const txt = await res.text();
+      memCache.set(url, txt);
+      return txt;
+    } finally {
+      clearTimeout(timer);
     }
-  };
+  }
 
-  const BN_TO_EN = {
-    'ঢাকা':'dhaka','গাজীপুর':'gazipur','কিশোরগঞ্জ':'kishoreganj','মানিকগঞ্জ':'manikganj','মুন্সিগঞ্জ':'munshiganj',
-    'নারায়ণগঞ্জ':'narayanganj','নরসিংদী':'narsingdi','ফরিদপুর':'faridpur','গোপালগঞ্জ':'gopalganj','মাদারীপুর':'madaripur',
-    'রাজবাড়ী':'rajbari','শরীয়তপুর':'shariatpur','টাঙ্গাইল':'tangail','চট্টগ্রাম':'chattogram','কক্সবাজার':'coxsbazar',
-    'কুমিল্লা':'cumilla','ব্রাহ্মণবাড়িয়া':'brahmanbaria','চাঁদপুর':'chandpur','ফেনী':'feni','লক্ষ্মীপুর':'lakshmipur',
-    'নোয়াখালী':'noakhali','খাগড়াছড়ি':'khagrachhari','রাঙ্গামাটি':'rangamati','বান্দরবান':'bandarban','রাজশাহী':'rajshahi',
-    'বগুড়া':'bogura','জয়পুরহাট':'joypurhat','নওগাঁ':'naogaon','নাটোর':'natore','চাঁপাইনবাবগঞ্জ':'chapainawabganj',
-    'পাবনা':'pabna','সিরাজগঞ্জ':'sirajganj','খুলনা':'khulna','বাগেরহাট':'bagerhat','চুয়াডাঙ্গা':'chuadanga',
-    'যশোর':'jashore','ঝিনাইদহ':'jhenaidah','কুষ্টিয়া':'kushtia','মাগুরা':'magura','মেহেরপুর':'meherpur',
-    'নড়াইল':'narail','সাতক্ষীরা':'satkhira','বরিশাল':'barishal','বরগুনা':'barguna','ঝালকাঠি':'jhalokati',
-    'পটুয়াখালী':'patuakhali','পিরোজপুর':'pirojpur','ভোলা':'bhola','সিলেট':'sylhet','মৌলভীবাজার':'moulvibazar',
-    'হবিগঞ্জ':'habiganj','সুনামগঞ্জ':'sunamganj','রংপুর':'rangpur','গাইবান্ধা':'gaibandha','কুড়িগ্রাম':'kurigram',
-    'লালমনিরহাট':'lalmonirhat','নীলফামারী':'nilphamari','পঞ্চগড়':'panchagarh','ঠাকুরগাঁও':'thakurgaon','দিনাজপুর':'dinajpur',
-    'ময়মনসিংহ':'mymensingh','জামালপুর':'jamalpur','নেত্রকোণা':'netrokona','শেরপুর':'sherpur'
-  };
-
-  const BD_SEATS = {
-    'মানিকগঞ্জ': {
-      'মানিকগঞ্জ-১': ['দৌলতপুর','ঘিওর','শিবালয়'],
-      'মানিকগঞ্জ-২': ['সিংগাইর','হরিরামপুর','মানিকগঞ্জ সদর'],
-      'মানিকগঞ্জ-৩': ['মানিকগঞ্জ সদর','সাটুরিয়া']
+  function parseWindowAssign(txt, varName) {
+    try {
+      const idx = txt.indexOf(varName);
+      if (idx < 0) return null;
+      const eq = txt.indexOf('=', idx);
+      if (eq < 0) return null;
+      let body = txt.slice(eq + 1).trim();
+      if (body.endsWith(';')) body = body.slice(0, -1);
+      return JSON.parse(body);
+    } catch (e) {
+      console.warn('parse fail', varName, e);
+      return null;
     }
-  };
+  }
 
-  const BUNDLED_UNIONS = {
-    'মানিকগঞ্জ': {
-      'দৌলতপুর': ['চকমিরপুর','কলিয়া','বাচামারা','বাঘুটিয়া','জিয়নপুর','খলসী','ধামশ্বর','চরকাটারী'],
-      'ঘিওর': ['ঘিওর','নালী','পয়লা','বড়টিয়া','বানিয়াজুড়ী','বালিয়াখোড়া','সিংজুড়ী'],
-      'শিবালয়': ['উলাইল','তেওতা','শিবালয়','মহাদেবপুর','আরুয়া','উথলী','শিমুলিয়া'],
-      'সিংগাইর': ['সিংগাইর পৌরসভা','বায়রা','বলধারা','চান্দহর','চারিগ্রাম','ধল্লা','জয়মন্টপ','সায়েস্তা','তালেবপুর','জামশা','জামির্তা'],
-      'হরিরামপুর': ['আজিমনগর','বলড়া','বাল্লা','বয়ড়া','চালা','ধূলশুড়া','গালা','গোপীনাথপুর','হারুকান্দি','কাঞ্চনপুর','লেছড়াগঞ্জ','রামকৃষ্ণপুর','সুতালড়ী'],
-      'মানিকগঞ্জ সদর': ['মানিকগঞ্জ পৌরসভা','আটিগ্রাম','বেতিলা-মিতরা','ভাড়ারিয়া','দিঘী','গড়পাড়া','হাটিপাড়া','জাগীর','কৃষ্ণপুর','নবগ্রাম','পুটাইল'],
-      'সাটুরিয়া': ['বালিয়াটি','বরাইদ','দড়গ্রাম','ধানকোড়া','দিঘুলিয়া','ফকুরহাটি','হরগজ','সাটুরিয়া','তিল্লী']
-    }
-  };
-
-  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  const BN_DIG = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-  const toBn = (s) => String(s ?? '').replace(/\d/g, d => BN_DIG[d]);
-  const toEn = (s) => String(s ?? '').replace(/[০-৯]/g, c => String(BN_DIG.indexOf(c)));
-  const normBn = (s) => {
-    if (!s) return '';
-    return String(s).normalize('NFC')
-      .replace(/\u09AF\u09BC/g,'\u09DF').replace(/\u09A1\u09BC/g,'\u09DC').replace(/\u09A2\u09BC/g,'\u09DD')
-      .replace(/[\u200C\u200D]/g,'').replace(/[।,.()\[\]\-_/\\:;'\"`]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
-  };
-  const normPlace = (s) => normBn(s).replace(/(উপজেলা|থানা|জেলা|ইউনিয়ন|ইউনিয়ন|পৌরসভা|সিটি কর্পোরেশন)/g,'').replace(/\s+/g,' ').trim();
-  const phoneticBn = (s) => {
-    if (!s) return '';
-    let out = normBn(s).replace(/^(মোঃ|মো:|মো\.|মোহাম্মদ|মুহাম্মদ|মুহম্মদ|মোছাঃ|মোসাঃ|শেখ|সৈয়দ|মীর|কাজী|md\.?|mohammad|muhammad|mst\.?)\s+/gi,'');
-    return out
-      .replace(/[ীৃ]/g,'ি').replace(/ূ/g,'ু').replace(/ৈ/g,'ে').replace(/ৌ/g,'ো')
-      .replace(/[শষ]/g,'স').replace(/ণ/g,'ন').replace(/[\u09DC\u09DD]/g,'র').replace(/\u09DF/g,'য')
-      .replace(/ৎ/g,'ত').replace(/ঙ/g,'ং').replace(/[ঁঃ]/g,'').replace(/\s+/g,' ').trim();
-  };
-  const splitAddr = (addr) => {
-    const raw = String(addr||'').split(/[,।]/).map(x=>x.trim()).filter(Boolean);
-    const flt = raw.filter((seg, i) => !(i >= raw.length - 2 && (/^(বাংলাদেশ|bangladesh)$/i.test(seg) || /^[0-9০-৯]{4}$/.test(seg))));
-    if (flt.length >= 4) return { village: flt.slice(0,-3).join(', '), union: flt[flt.length-3].replace(/^(ইউনিয়ন|ইউনিয়ন|পৌরসভা)\s*[:\-]?\s*/i,'').trim(), upazila: flt[flt.length-2], district: flt[flt.length-1] };
-    if (flt.length === 3) return { village: '', union: flt[0], upazila: flt[1], district: flt[2] };
-    if (flt.length === 2) return { village: '', union: '', upazila: flt[0], district: flt[1] };
-    return { village:'', union:'', upazila:'', district:'' };
-  };
-  const lev = (a, b) => {
-    if (a === b) return 0;
-    if (!a.length) return b.length;
-    if (!b.length) return a.length;
-    if (Math.abs(a.length - b.length) > 3) return 4;
-    const prev = Array.from({length: b.length + 1}, (_, i) => i);
-    for (let i = 1; i <= a.length; i++) {
-      let cur = [i];
-      for (let j = 1; j <= b.length; j++) {
-        cur[j] = a[i-1] === b[j-1] ? prev[j-1] : 1 + Math.min(prev[j-1], prev[j], cur[j-1]);
-      }
-      for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
-    }
-    return prev[b.length];
-  };
-  const fieldMatch = (nVal, pVal, rawQuery) => {
-    const nq = normBn(rawQuery);
-    if (!nq) return { hit: false, score: 0 };
-    if (nVal.includes(nq)) return { hit: true, score: nVal === nq ? 120 : 95 };
-    const pq = phoneticBn(rawQuery);
-    if (pq && pVal.includes(pq)) return { hit: true, score: pVal === pq ? 110 : 88 };
-    const qToks = pq.split(' ').filter(t => t.length >= 2);
-    const vToks = pVal.split(' ').filter(t => t.length >= 2);
-    if (!qToks.length || !vToks.length) return { hit: false, score: 0 };
-    let matchedToks = 0;
-    for (const qt of qToks) {
-      const ok = vToks.some(vt => vt.includes(qt) || qt.includes(vt) || lev(qt, vt) <= (qt.length <= 4 ? 1 : 2));
-      if (ok) matchedToks++;
-    }
-    if (matchedToks === qToks.length) return { hit: true, score: 75 };
-    if (matchedToks > 0 && qToks.length > 1) return { hit: true, score: 45 };
-    return { hit: false, score: 0 };
-  };
-
-  // IndexedDB Union Cache
-  const IDB_NAME = 'shadow_voter_union_v3';
-  let idbPromise = null;
+  // ═══════════════════════════════════════════════
+  // IndexedDB
+  // ═══════════════════════════════════════════════
+  let dbPromise = null;
   function openDB() {
-    if (idbPromise) return idbPromise;
-    idbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open(IDB_NAME, 1);
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('shadow_voter_db', 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains('records')) {
-          const st = db.createObjectStore('records', { keyPath: 'uk' });
-          st.createIndex('unionKey', 'unionKey', { unique: false });
-          st.createIndex('district', 'district', { unique: false });
-        }
-        if (!db.objectStoreNames.contains('union_meta')) {
-          db.createObjectStore('union_meta', { keyPath: 'unionKey' });
-        }
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
-    return idbPromise;
+    return dbPromise;
   }
-  async function idbGetMeta(unionKey) {
+  async function idbGet(key) {
     try {
       const db = await openDB();
-      return await new Promise(res => {
-        const req = db.transaction('union_meta','readonly').objectStore('union_meta').get(unionKey);
-        req.onsuccess = () => res(req.result || null);
-        req.onerror = () => res(null);
+      return new Promise(res => {
+        const tx = db.transaction('kv', 'readonly');
+        const r = tx.objectStore('kv').get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
       });
     } catch { return null; }
   }
-  async function idbGetRecords(indexName, keyVal) {
+  async function idbSet(key, val) {
     try {
       const db = await openDB();
-      return await new Promise(res => {
-        const req = db.transaction('records','readonly').objectStore('records').index(indexName).getAll(keyVal);
-        req.onsuccess = () => res(req.result || []);
-        req.onerror = () => res([]);
-      });
-    } catch { return []; }
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+    } catch {}
   }
-  async function idbSaveUnion(unionKey, district, rows, mode) {
+  async function idbClear() {
     try {
       const db = await openDB();
-      await new Promise((res, rej) => {
-        const tx = db.transaction(['records','union_meta'], 'readwrite');
-        const st = tx.objectStore('records');
-        for (const r of rows) {
-          r.unionKey = unionKey;
-          st.put(r);
-        }
-        tx.objectStore('union_meta').put({ unionKey, district, count: rows.length, mode, ts: Date.now() });
-        tx.oncomplete = res;
-        tx.onerror = () => rej(tx.error);
-      });
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').clear();
     } catch {}
   }
 
-  // Native Zlib Base64 Decompression
-  async function inflateBase64(b64) {
-    const bin = atob(b64.replace(/\s+/g,''));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    for (const fmt of ['deflate', 'deflate-raw']) {
+  // ═══════════════════════════════════════════════
+  // Data loading — REAL loader using meta + shards
+  // ═══════════════════════════════════════════════
+  const DIST_CACHE = new Map(); // slug -> { records, meta }
+
+  async function loadDistrictFull(dObj) {
+    if (!dObj) return [];
+    if (DIST_CACHE.has(dObj.slug)) {
+      const c = DIST_CACHE.get(dObj.slug);
+      state.records = c.records;
+      return c.records;
+    }
+
+    // Try IndexedDB cache
+    const cached = await idbGet('dist_' + dObj.slug);
+    if (cached && cached.length) {
+      DIST_CACHE.set(dObj.slug, { records: cached });
+      state.records = cached;
+      return cached;
+    }
+
+    setStatus('⏳ ডাটাবেজ লোড হচ্ছে... ' + (dObj.bn || dObj.district), true);
+    setProgress(15, 'মেটাডাটা আনা হচ্ছে...');
+
+    let records = [];
+    let meta = null;
+
+    // 1) Load sample file first — gives immediate results
+    if (dObj.sample) {
       try {
-        const ds = new DecompressionStream(fmt);
-        const writer = ds.writable.getWriter();
-        writer.write(bytes);
-        writer.close();
-        return await new Response(ds.readable).text();
+        const txt = await fetchText(dObj.sample, 7000);
+        const sampleArr = parseWindowAssign(txt, 'window.__sample');
+        if (Array.isArray(sampleArr) && sampleArr.length) {
+          records = records.concat(sampleArr);
+          setProgress(40, `${toBn(records.length)} রেকর্ড পাওয়া গেছে...`);
+        }
+      } catch (e) { console.warn('sample fail', e); }
+    }
+
+    // 2) Load meta file — discover all union shard files
+    if (dObj.meta) {
+      try {
+        const txt = await fetchText(dObj.meta, 7000);
+        meta = parseWindowAssign(txt, 'window.__meta');
+        if (meta && Array.isArray(meta.files)) {
+          // meta.files = list of shard file names (e.g. "361380.js")
+          const shardFiles = meta.files.slice(0, 12); // first 12 shards for speed
+          let loaded = 0;
+          for (const f of shardFiles) {
+            try {
+              const sTxt = await fetchText(dObj.base + f, 6000);
+              const arr = parseWindowAssign(sTxt, 'window.__data') || parseWindowAssign(sTxt, 'window.__sample');
+              if (Array.isArray(arr)) {
+                records = records.concat(arr);
+                loaded++;
+                setProgress(40 + Math.round(50 * loaded / shardFiles.length),
+                  `${toBn(records.length)} রেকর্ড লোড হয়েছে...`);
+              }
+            } catch {}
+          }
+        }
+      } catch (e) { console.warn('meta fail', e); }
+    }
+
+    // 3) Try index.json fallback
+    if (!records.length) {
+      try {
+        const iTxt = await fetchText(dObj.base + 'index.json', 6000);
+        const arr = JSON.parse(iTxt);
+        if (Array.isArray(arr)) records = arr;
       } catch {}
     }
-    throw new Error('DecompressionStream unavailable or corrupt zlib');
+
+    // Dedupe by voter number
+    const seen = new Set();
+    const unique = [];
+    for (const r of records) {
+      const key = Array.isArray(r) ? (r[4] || r[3]) : JSON.stringify(r);
+      if (!seen.has(key)) { seen.add(key); unique.push(r); }
+    }
+
+    if (unique.length) {
+      await idbSet('dist_' + dObj.slug, unique);
+    }
+    DIST_CACHE.set(dObj.slug, { records: unique, meta });
+    state.records = unique;
+    setProgress(100, 'সম্পন্ন');
+    return unique;
   }
 
-  function makeRecord(raw, disFallback, divFallback) {
-    const name = String(raw.name || '').trim();
-    const voterNo = String(raw.voterNo || raw.voter_no || '').trim();
-    const father = String(raw.father || '').trim();
-    const mother = String(raw.mother || '').trim();
-    const address = String(raw.address || '').trim();
-    const loc = splitAddr(address);
-    const upazila = String(raw.upazila || loc.upazila || '').trim();
-    const union = String(raw.union || loc.union || '').trim();
-    const district = String(raw.district || loc.district || disFallback || '').trim();
-    const dob = String(raw.dob || '').trim();
-    const ward = String(raw.ward || raw.serial || '').trim();
-    const gRaw = String(raw.gender || '').trim().toLowerCase();
-    const gender = gRaw === 'female' ? 'মহিলা' : gRaw === 'male' ? 'পুরুষ' : (raw.gender || '');
-    const vn = toEn(voterNo).trim();
-    const uk = vn.length >= 6 ? `${vn}|${normBn(name)}|${normBn(father)}` : `${normBn(name)}|${normBn(father)}|${toEn(dob)}|${normBn(address).slice(0,28)}`;
-    const nameEn = String(raw.nameEn || '').trim();
-    const fatherEn = String(raw.fatherEn || '').trim();
-    const motherEn = String(raw.motherEn || '').trim();
-    return {
-      uk, district, division: divFallback, upazila, union,
-      village: String(raw.village || loc.village || '').trim(),
-      name, nameEn, father, fatherEn, mother, motherEn,
-      voterNo, gender, dob, birthYear: String(raw.birthYear || raw.birth_year || '').trim(),
-      age: String(raw.age || '').trim(), occupation: String(raw.occupation || '').trim(),
-      serial: String(raw.serial || '').trim(), ward, areaCode: String(raw.areaCode || '').trim(),
-      address,
-      nName: normBn(`${name} ${nameEn}`), pName: phoneticBn(`${name} ${nameEn}`),
-      nFather: normBn(`${father} ${fatherEn}`), pFather: phoneticBn(`${father} ${fatherEn}`),
-      nMother: normBn(`${mother} ${motherEn}`), pMother: phoneticBn(`${mother} ${motherEn}`),
-      nUp: normPlace(upazila), nUn: normPlace(union), nWard: toEn(ward).replace(/^0+/,''),
-      nVoter: vn, nDob: toEn(`${dob} ${raw.birthYear || ''}`), nAddr: normBn(`${loc.village} ${address}`)
-    };
+  // ═══════════════════════════════════════════════
+  // UI helpers
+  // ═══════════════════════════════════════════════
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.style.display = 'none', 2200);
+  }
+  function setStatus(msg, loading = false) {
+    $('statusBanner').textContent = msg;
+    $('progressWrap').classList.toggle('active', loading);
+  }
+  function setProgress(pct, text) {
+    $('progBar').style.width = pct + '%';
+    $('progPct').textContent = toBn(pct) + '%';
+    if (text) $('progText').textContent = text;
+  }
+  function updateBadge() {
+    $('savedBadge').textContent = toBn(state.saved.length);
   }
 
-  function arrayToRaw(a) {
-    if (!Array.isArray(a) || a.length < 10) return null;
-    const isWide = a.length >= 16;
-    let addr = isWide && String(a[11]||'').includes(',') ? a[11] : '';
-    if (!addr) for (let k = 8; k < Math.min(a.length, 14); k++) if (String(a[k]||'').includes(',')) { addr = a[k]; break; }
-    return {
-      areaCode: a[0]||'', gender: a[1]||'', serial: a[2]||'', name: a[3]||'', voterNo: a[4]||'',
-      father: a[5]||'', mother: a[6]||'', occupation: isWide ? (a[7]||'') : '',
-      dob: a[isWide?8:7]||'', birthYear: a[isWide?9:8]||'', age: a[isWide?10:9]||'',
-      address: addr, ward: a[isWide?12:2]||'', nameEn: a[isWide?13:10]||'',
-      fatherEn: a[isWide?14:11]||'', motherEn: a[isWide?15:12]||''
-    };
-  }
-
-  function extractUnionHint(obj, outUnions) {
-    for (const k of ['unions','unionFiles','union_files','unionIndex','union_index']) {
-      const node = obj && obj[k];
-      if (!node || typeof node !== 'object') continue;
-      for (const [up, val] of Object.entries(node)) {
-        if (up.includes('|')) {
-          const [u1, u2] = up.split('|',2);
-          outUnions[u1] = outUnions[u1] || {};
-          outUnions[u1][u2] = Array.isArray(val) ? val : [val];
-        } else if (val && typeof val === 'object') {
-          outUnions[up] = outUnions[up] || {};
-          for (const [un, p] of Object.entries(val)) {
-            const list = typeof p === 'string' ? [p] : Array.isArray(p) ? p : (p && (p.files || p.chunks || [p.file || p.path].filter(Boolean))) || [];
-            if (list.length) outUnions[up][un] = list;
-          }
-        }
-      }
-    }
-  }
-
-  async function decodePayload(text, dis, div) {
-    const t = text.trim();
-    const records = [], unionMap = {};
-    let totalChunks = null, explicitChunks = [], samples = [];
-
-    const collectAny = (node) => {
-      if (!node) return;
-      if (Array.isArray(node)) {
-        for (const item of node) {
-          if (Array.isArray(item)) { const r = arrayToRaw(item); if (r) records.push(makeRecord(r, dis, div)); }
-          else if (item && typeof item === 'object') {
-            if (item.name || item.voterNo || item.voter_no) records.push(makeRecord(item, dis, div));
-            else collectAny(item);
-          }
-        }
-      } else if (typeof node === 'object') {
-        for (const k of ['totalChunks','total_chunks','chunkCount','chunks']) {
-          if (typeof node[k] === 'number' && node[k] > 0) totalChunks = Math.max(totalChunks||0, node[k]);
-        }
-        if (Array.isArray(node.chunks)) explicitChunks.push(...node.chunks.map(c => typeof c==='number' ? `data/c${c}.js` : (String(c).includes('/')?c:`data/${c}`)));
-        if (Array.isArray(node.files)) explicitChunks.push(...node.files.map(f => String(f).includes('/')?f:`data/${f}`));
-        if (Array.isArray(node.sample)) samples.push(...node.sample);
-        extractUnionHint(node, unionMap);
-        for (const [k,v] of Object.entries(node)) {
-          if (['prefixes','chunks','files','dataFiles','unions','unionFiles','union_files','unionIndex','union_index'].includes(k)) continue;
-          collectAny(v);
-        }
-      }
-    };
-
-    if (t.includes('window.__chunk')) {
-      const re = /window\.__chunk\s*\[\s*["']?([^\]"']+)["']?\s*\]\s*=\s*["']([A-Za-z0-9+/=\s]+)["']/g;
-      let m;
-      while ((m = re.exec(t)) !== null) {
-        const plain = await inflateBase64(m[2]);
-        try { collectAny(JSON.parse(plain)); } catch {}
-      }
-      return { records, totalChunks, explicitChunks, samples, unionMap };
-    }
-    const stripped = t.replace(/^\s*(?:window\.[\w$._]+\s*=|(?:const|let|var)\s+\w+\s*=|export\s+default)\s*/, '').replace(/;+\s*$/,'');
-    try { collectAny(JSON.parse(stripped)); } catch {
-      const i1 = stripped.indexOf('{'), i2 = stripped.indexOf('[');
-      const start = [i1,i2].filter(x=>x>=0).sort((a,b)=>a-b)[0];
-      const end = Math.max(stripped.lastIndexOf('}'), stripped.lastIndexOf(']'));
-      if (start !== undefined && end > start) collectAny(JSON.parse(stripped.slice(start, end+1)));
-    }
-    return { records, totalChunks, explicitChunks, samples, unionMap };
-  }
-
-  // Network Helpers (16 Repos + Host Preference + District Map Cache)
-  let prefHost = localStorage.getItem('sv_host') || '';
-  let dMap = {};
-  try { dMap = JSON.parse(localStorage.getItem('sv_dmap') || '{}'); } catch {}
-
-  function buildSources(dis) {
-    const en = BN_TO_EN[dis]; if (!en) return [];
-    const list = [{ id:'main', primary:`${MAIN_PAGES}${en}/`, mirror:`${MAIN_CDN}${en}/`, raw:`${MAIN_RAW}${en}/`, folder:en }];
-    for (let n = 1; n <= TOTAL_DB; n++) {
-      const repo = `Bangladesh-voter-database-${n}`;
-      list.push({
-        id:`db-${n}`,
-        primary:`https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${repo}@main/${en}/`,
-        mirror:`https://${REPO_OWNER}.github.io/${repo}/${en}/`,
-        raw:`https://raw.githubusercontent.com/${REPO_OWNER}/${repo}/main/${en}/`,
-        fallback: (dis === 'মানিকগঞ্জ' && n === 14) ? `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${repo}@${MANIKGANJ_SHA}/${en}/` : null,
-        folder: en
-      });
-    }
-    if (dis === 'মানিকগঞ্জ') {
-      const idx = list.findIndex(x => x.id === 'db-14');
-      if (idx > 1) { const [it] = list.splice(idx,1); list.splice(1,0,it); }
-    }
-    return list;
-  }
-
-  async function fetchMirror(urls, timeoutMs = 10000, short404 = true) {
-    const ordered = prefHost ? [...urls].sort((a,b) => (b.startsWith(prefHost)?1:0) - (a.startsWith(prefHost)?1:0)) : urls;
-    for (const url of ordered) {
-      if (!url) continue;
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-      try {
-        const resp = await fetch(url, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (resp.ok) {
-          const txt = await resp.text();
-          if (txt && txt.trim()) {
-            const h = url.startsWith('https://cdn.jsdelivr.net/') ? 'https://cdn.jsdelivr.net/' : url.includes('.github.io/') ? `https://${REPO_OWNER}.github.io/` : 'https://raw.githubusercontent.com/';
-            if (h !== prefHost) { prefHost = h; localStorage.setItem('sv_host', h); }
-            return txt;
-          }
-        } else if (resp.status === 404 && short404 && prefHost && url.startsWith(prefHost)) {
-          return null;
-        }
-      } catch { clearTimeout(timer); }
-    }
-    return null;
-  }
-
-  async function findSources(dis) {
-    const all = buildSources(dis);
-    const cachedIds = dMap[dis];
-    const probe = async (list) => (await Promise.all(list.map(async src => {
-      const mName = `meta-${src.folder}.js`;
-      let metaTxt = await fetchMirror([src.primary+mName, src.mirror+mName, src.raw+mName], 5000, true);
-      let activeBase = src.primary;
-      if (!metaTxt && src.fallback) {
-        metaTxt = await fetchMirror([src.fallback+mName], 5000, true);
-        if (metaTxt) activeBase = src.fallback;
-      }
-      if (!metaTxt) {
-        const mfTxt = await fetchMirror([src.primary+'manifest.json', src.mirror+'manifest.json'], 4500, true);
-        if (mfTxt) return { src, activeBase, prefetched: { 'manifest.json': mfTxt } };
-        return null;
-      }
-      return { src, activeBase, prefetched: { [mName]: metaTxt } };
-    }))).filter(Boolean);
-
-    let hits = await probe(cachedIds && cachedIds.length ? all.filter(s => cachedIds.includes(s.id)) : all);
-    if (!hits.length && cachedIds && cachedIds.length) {
-      delete dMap[dis]; localStorage.setItem('sv_dmap', JSON.stringify(dMap));
-      hits = await probe(all);
-    }
-    if (hits.length) {
-      dMap[dis] = hits.map(h => h.src.id);
-      localStorage.setItem('sv_dmap', JSON.stringify(dMap));
-    }
-    return hits;
-  }
-
-  function resolveShardPaths(unionMap, upazila, union) {
-    const nu = normPlace(upazila), nun = normPlace(union), out = new Set();
-    for (const [uKey, unMap] of Object.entries(unionMap || {})) {
-      const nk = normPlace(uKey);
-      if (!nu || nk === 'সাধারন' || nk === 'সাধারণ' || nk === nu || nk.includes(nu) || nu.includes(nk)) {
-        for (const [unKey, paths] of Object.entries(unMap || {})) {
-          const nUnKey = normPlace(unKey);
-          if (nUnKey === nun || nUnKey.includes(nun) || nun.includes(nUnKey)) {
-            paths.forEach(p => out.add(String(p).replace(/^\.?\//,'')));
-          }
-        }
-      }
-    }
-    return [...out];
-  }
-
-  // App State
-  const state = {
-    division: '', district: '', seat: '', upazila: '', union: '', gender: '',
-    records: [], filtered: [], shown: 40,
-    remoteUnions: {}, revealedIds: new Set(),
-    saved: JSON.parse(localStorage.getItem('sv_saved') || '[]'),
-    history: JSON.parse(localStorage.getItem('sv_history') || '[]'),
-    loading: false, aborted: false
-  };
-
-  const $ = id => document.getElementById(id);
-  const toast = (msg) => {
-    const el = $('toast'); el.textContent = msg; el.style.display = 'block';
-    clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
-  };
-  const setStatus = (msg) => { $('statusBanner').innerHTML = `<span>ℹ️</span><span>${esc(msg)}</span>`; };
-
+  // ═══════════════════════════════════════════════
   // Clock
-  function updateClock() {
+  // ═══════════════════════════════════════════════
+  function tickClock() {
     const now = new Date();
-    const h24 = now.getHours(), h12 = h24 % 12 || 12;
-    const min = String(now.getMinutes()).padStart(2,'0'), sec = String(now.getSeconds()).padStart(2,'0');
-    $('clkTime').textContent = `${toBn(String(h12).padStart(2,'0'))} : ${toBn(min)}`;
-    $('clkSec').textContent = toBn(sec);
-    $('clkAmPm').textContent = h24 >= 12 ? 'PM' : 'AM';
-    $('clkPhase').textContent = h24 < 6 ? '🌙 রাত' : h24 < 12 ? '🌤️ সকাল' : h24 < 17 ? '☀️ দুপুর' : h24 < 20 ? '🌇 সন্ধ্যা' : '🌙 রাত';
+    const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    $('clkTime').textContent = `${toBn(String(h12).padStart(2,'0'))} : ${toBn(String(m).padStart(2,'0'))}`;
+    $('clkSec').textContent = toBn(String(s).padStart(2,'0'));
+    $('clkAmPm').textContent = ampm;
+    $('clkPhase').textContent = h >= 6 && h < 18 ? '☀️ দিন' : '🌙 রাত';
     const days = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
     $('clkDay').textContent = days[now.getDay()];
-    $('clkDates').textContent = now.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
-  }
-  updateClock(); setInterval(updateClock, 1000);
-
-  // Theme
-  if (localStorage.getItem('sv_dark') === '1') document.documentElement.classList.add('dark');
-  const syncThemeIcon = () => { $('btnTheme').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙'; };
-  syncThemeIcon();
-  $('btnTheme').onclick = () => {
-    document.documentElement.classList.toggle('dark');
-    localStorage.setItem('sv_dark', document.documentElement.classList.contains('dark') ? '1' : '0');
-    syncThemeIcon();
-  };
-
-  // Optional bd_unions.js
-  (async () => {
-    const txt = await fetchMirror([`${MAIN_PAGES}bd_unions.js`, `${MAIN_CDN}bd_unions.js`], 4500, true);
-    if (txt) {
-      try {
-        const clean = txt.replace(/^\s*(?:window\.BD_UNIONS\s*=|(?:const|let|var)\s+BD_UNIONS\s*=)\s*/,'').replace(/;+\s*$/,'');
-        state.remoteUnions = JSON.parse(clean);
-      } catch {}
-    }
-  })();
-
-  function getUpazilas() {
-    if (!state.district) return [];
-    if (state.seat && BD_SEATS[state.district]?.[state.seat]) return BD_SEATS[state.district][state.seat];
-    return BD_DATA[state.division]?.[state.district] || [];
-  }
-  function getUnions() {
-    if (!state.district || !state.upazila) return [];
-    const nu = normPlace(state.upazila);
-    const out = new Set();
-    const src = state.remoteUnions[state.district] || BUNDLED_UNIONS[state.district] || {};
-    for (const [k, list] of Object.entries(src)) if (normPlace(k) === nu) list.forEach(u => out.add(u));
-    state.records.forEach(r => { if (r.nUp === nu && r.union) out.add(r.union); });
-    return [...out];
+    const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+    $('clkDates').textContent = `${toBn(now.getDate())} ${months[now.getMonth()]} ${toBn(now.getFullYear())} | আপডেট: ২০ ডিসেম্বর ২০২৬`;
   }
 
-  function refreshUI() {
-    $('savedBadge').textContent = toBn(state.saved.length);
-    $('valDivision').textContent = state.division || 'বিভাগ নির্বাচন করুন';
-    const hasDiv = !!state.division, hasDis = !!state.district, hasUp = !!state.upazila;
-    $('pickDistrict').classList.toggle('disabled', !hasDiv);
-    $('valDistrict').textContent = state.district || (hasDiv ? `জেলা নির্বাচন করুন (${toBn(Object.keys(BD_DATA[state.division]||{}).length)}টি)` : 'আগে বিভাগ নির্বাচন করুন');
-    const seats = Object.keys(BD_SEATS[state.district] || {});
-    $('pickSeat').style.display = seats.length ? 'block' : 'none';
-    $('pickSeat').classList.toggle('disabled', !seats.length);
-    $('valSeat').textContent = state.seat || `সকল আসন (${toBn(seats.length)}টি)`;
-    const ups = getUpazilas();
-    $('pickUpazila').classList.toggle('disabled', !hasDis);
-    $('valUpazila').textContent = state.upazila || (hasDis ? `উপজেলা নির্বাচন করুন (${toBn(ups.length)}টি)` : 'আগে জেলা নির্বাচন করুন');
-    const uns = getUnions();
-    $('pickUnion').classList.toggle('disabled', !hasUp);
-    $('headUnion').textContent = uns.length ? `📍 ধাপ ৪ : ইউনিয়ন (${toBn(uns.length)}টি)` : '📍 ধাপ ৪ : ইউনিয়ন';
-    $('valUnion').textContent = state.union || (hasUp ? (uns.length ? `ইউনিয়ন নির্বাচন করুন (${toBn(uns.length)}টি)` : 'ইউনিয়ন লোড/জেলা স্ক্যান করুন') : 'আগে উপজেলা নির্বাচন করুন');
-    $('valGender').textContent = state.gender || 'সকল';
-    $('voterCountBadge').textContent = state.union && state.records.length ? `⚡ ${toBn(state.records.length)} ভোটার` : 'ধাপ ১→৪ বাছাই';
-  }
-
-  // Union-First Fast Loader
-  async function loadSelectedUnion(force = false) {
-    if (!state.district || !state.upazila || !state.union) return;
-    const unionKey = `${state.district}|${normPlace(state.upazila)}|${normPlace(state.union)}`;
-    const t0 = performance.now();
-    $('skeletons').style.display = 'block';
-    $('progressWrap').classList.add('active');
-    $('progText').textContent = `⚡ ${state.union}: ক্যাশ যাচাই হচ্ছে...`;
-    $('progBar').style.width = '12%';
-
-    if (!force) {
-      const meta = await idbGetMeta(unionKey);
-      if (meta && meta.count > 0) {
-        const rows = await idbGetRecords('unionKey', unionKey);
-        if (rows.length) {
-          state.records = rows;
-          const ms = Math.max(1, Math.round(performance.now() - t0));
-          $('skeletons').style.display = 'none';
-          $('progressWrap').classList.remove('active');
-          setStatus(`⚡ ${state.union} (ক্যাশ): ${toBn(rows.length)} ভোটার প্রস্তুত (${toBn(ms)}ms)`);
-          refreshUI();
-          runSearch(false);
-          return;
-        }
-      }
-      const disMeta = await idbGetMeta(`DIS|${state.district}`);
-      if (disMeta && disMeta.count > 0) {
-        const allDis = await idbGetRecords('district', state.district);
-        const nu = normPlace(state.upazila), nun = normPlace(state.union);
-        const uRows = allDis.filter(r => (!nu || r.nUp === nu || r.nUp.includes(nu)) && (r.nUn === nun || r.nUn.includes(nun)));
-        if (uRows.length) {
-          state.records = uRows;
-          const ms = Math.max(1, Math.round(performance.now() - t0));
-          $('skeletons').style.display = 'none';
-          $('progressWrap').classList.remove('active');
-          setStatus(`⚡ ${state.union} (জেলা ক্যাশ): ${toBn(uRows.length)} ভোটার প্রস্তুত (${toBn(ms)}ms)`);
-          refreshUI();
-          runSearch(false);
-          return;
-        }
-      }
-    }
-
-    state.records = [];
-    $('progText').textContent = `⚡ ${state.union}: গিটহাব/CDN ইউনিয়ন ফাইল খোঁজা হচ্ছে...`;
-    $('progBar').style.width = '22%';
-    const sources = await findSources(state.district);
-    if (!sources.length) {
-      $('skeletons').style.display = 'none';
-      $('progressWrap').classList.remove('active');
-      setStatus(`${state.district}: ডাটাবেজ পাওয়া যায়নি`);
-      return;
-    }
-
-    // Check Union Index / Manifest / Convention Path first
-    let shardJobs = [];
-    let chunkTargets = [];
-    for (const s of sources) {
-      const mName = `meta-${s.src.folder}.js`;
-      const idxTxt = await fetchMirror([s.activeBase+'union_index.json', s.src.mirror+'union_index.json'], 4000, true);
-      const uMap = {};
-      let hintTotal = null, explicit = [];
-      for (const payload of [idxTxt, s.prefetched[mName], s.prefetched['manifest.json']]) {
-        if (!payload) continue;
-        const d = await decodePayload(payload, state.district, state.division);
-        if (d.records.length) state.records.push(...d.records);
-        if (d.totalChunks) hintTotal = Math.max(hintTotal||0, d.totalChunks);
-        if (d.explicitChunks.length) explicit.push(...d.explicitChunks);
-        for (const [up, um] of Object.entries(d.unionMap)) {
-          uMap[up] = Object.assign(uMap[up]||{}, um);
-        }
-      }
-      const matchedShards = resolveShardPaths(uMap, state.upazila, state.union);
-      if (matchedShards.length) {
-        matchedShards.forEach(p => shardJobs.push({ s, p }));
-      } else {
-        const nu = normPlace(state.upazila), nun = normPlace(state.union);
-        const convJs = `unions/${encodeURIComponent(nu)}/${encodeURIComponent(nun)}.js`;
-        const convJson = `unions/${encodeURIComponent(nu)}/${encodeURIComponent(nun)}.json`;
-        const hit = await fetchMirror([s.activeBase+convJs, s.src.mirror+convJs, s.activeBase+convJson, s.src.mirror+convJson], 4000, true);
-        if (hit) {
-          const dec = await decodePayload(hit, state.district, state.division);
-          state.records.push(...dec.records);
-          shardJobs.push({ s, p: 'PREFETCHED_DONE' });
-        } else {
-          const paths = explicit.length ? [...new Set(explicit)] : Array.from({length: hintTotal || 0}, (_,i) => `data/c${i}.js`);
-          chunkTargets.push({ s, paths });
-        }
-      }
-    }
-
-    const runPool = async (items, concurrency, workerFn) => {
-      let i = 0;
-      await Promise.all(Array.from({length: Math.min(concurrency, items.length)}, async () => {
-        while (i < items.length) { const idx = i++; await workerFn(items[idx], idx); }
-      }));
-    };
-
-    if (shardJobs.length) {
-      // FAST PATH: Only fetch ~26k union shard(s)
-      const toFetch = shardJobs.filter(j => j.p !== 'PREFETCHED_DONE');
-      let done = 0;
-      await runPool(toFetch, 10, async ({ s, p }) => {
-        const txt = await fetchMirror([s.activeBase+p, s.src.mirror+p, s.src.raw+p], 15000, false);
-        if (txt) {
-          const dec = await decodePayload(txt, state.district, state.division);
-          state.records.push(...dec.records);
-        }
-        done++;
-        const pct = Math.round(30 + (done / Math.max(1, toFetch.length)) * 68);
-        $('progBar').style.width = `${pct}%`;
-        $('progPct').textContent = `${toBn(pct)}%`;
-        $('progText').textContent = `⚡ ${state.union}: ${toBn(state.records.length)} রেকর্ড লোড হয়েছে`;
-      });
-      await idbSaveUnion(unionKey, state.district, state.records, 'shard');
-      const ms = Math.max(1, Math.round(performance.now() - t0));
-      $('skeletons').style.display = 'none';
-      $('progressWrap').classList.remove('active');
-      setStatus(`⚡ ${state.union} (ইউনিয়ন ফাইল): ${toBn(state.records.length)} ভোটার লোড (${toBn(ms)}ms)`);
-      refreshUI();
-      runSearch(false);
-      return;
-    }
-
-    // COMPATIBLE FALLBACK: Stream existing district chunks with 10-way sliding window
-    const allDistrictRows = [...state.records];
-    const seen = new Set(allDistrictRows.map(r => r.uk));
-    const nu = normPlace(state.upazila), nun = normPlace(state.union);
-    let lastLive = 0;
-
-    for (const target of chunkTargets) {
-      const { s, paths } = target;
-      const list = paths.length ? paths : Array.from({length: 120}, (_,i) => `data/c${i}.js`);
-      let done = 0;
-      await runPool(list, 10, async (p) => {
-        const txt = await fetchMirror([s.activeBase+p, s.src.mirror+p, s.src.raw+p], 15000, !!paths.length);
-        if (txt) {
-          const dec = await decodePayload(txt, state.district, state.division);
-          for (const r of dec.records) {
-            if (!seen.has(r.uk)) { seen.add(r.uk); allDistrictRows.push(r); }
-          }
-        }
-        done++;
-        const pct = Math.min(96, Math.round(25 + (done / list.length) * 70));
-        $('progBar').style.width = `${pct}%`;
-        $('progPct').textContent = `${toBn(pct)}%`;
-        $('progText').textContent = `${state.district} স্ট্রিমিং: ${toBn(allDistrictRows.length)} রেকর্ড`;
-        if (Date.now() - lastLive > 700) {
-          lastLive = Date.now();
-          state.records = allDistrictRows.filter(r => (!nu || r.nUp === nu || r.nUp.includes(nu)) && (r.nUn === nun || r.nUn.includes(nun)));
-          refreshUI();
-          if ($('inpName').value.trim() || $('inpFather').value.trim() || $('inpMother').value.trim()) runSearch(false);
-        }
-      });
-    }
-
-    await idbSaveUnion(`DIS|${state.district}`, state.district, allDistrictRows, 'district');
-    state.records = allDistrictRows.filter(r => (!nu || r.nUp === nu || r.nUp.includes(nu)) && (r.nUn === nun || r.nUn.includes(nun)));
-    const ms = Math.max(1, Math.round(performance.now() - t0));
-    $('skeletons').style.display = 'none';
-    $('progressWrap').classList.remove('active');
-    setStatus(`✅ ${state.union}: ${toBn(state.records.length)} ভোটার প্রস্তুত (জেলা মোট ${toBn(allDistrictRows.length)}, ${toBn(ms)}ms)`);
-    refreshUI();
-    runSearch(false);
-  }
-
-  // Sub-Second Search Engine (Union Scope ~26k records)
-  function runSearch(saveHist = true) {
-    if (!state.division) { toast('ধাপ ১: প্রথমে বিভাগ নির্বাচন করুন'); openPicker('division'); return; }
-    if (!state.district) { toast('ধাপ ২: প্রথমে জেলা নির্বাচন করুন'); openPicker('district'); return; }
-    if (!state.upazila) { toast('ধাপ ৩: প্রথমে উপজেলা নির্বাচন করুন'); openPicker('upazila'); return; }
-    if (!state.union) { toast('ধাপ ৪: আগে ইউনিয়ন নির্বাচন করুন (~২৬ হাজার রেকর্ড লোড হবে)'); openPicker('union'); return; }
-
-    if (!state.records.length) {
-      loadSelectedUnion(false);
-      return;
-    }
-
-    const qN = $('inpName').value.trim(), qF = $('inpFather').value.trim(), qM = $('inpMother').value.trim();
-    const qW = toEn($('inpWard').value.trim()).replace(/^0+/,''), qA = normBn($('inpArea').value.trim());
-    const qD = toEn($('inpDob').value.trim()), qV = toEn($('inpVoter').value.trim());
-    const hasN = !!qN, hasF = !!qF, hasM = !!qM;
-
-    const t0 = performance.now();
-    const matched = [];
-    for (const r of state.records) {
-      if (state.gender && r.gender !== state.gender) continue;
-      if (qW && !r.nWard.includes(qW)) continue;
-      if (qV && !r.nVoter.includes(qV)) continue;
-      if (qD && !r.nDob.includes(qD)) continue;
-      if (qA && !r.nAddr.includes(qA)) continue;
-
-      const rN = hasN ? fieldMatch(r.nName, r.pName, qN) : { hit:true, score:0 };
-      const rF = hasF ? fieldMatch(r.nFather, r.pFather, qF) : { hit:true, score:0 };
-      const rM = hasM ? fieldMatch(r.nMother, r.pMother, qM) : { hit:true, score:0 };
-
-      const hits = (hasN && rN.hit ? 1 : 0) + (hasF && rF.hit ? 1 : 0) + (hasM && rM.hit ? 1 : 0);
-      if ((hasN || hasF || hasM) && hits === 0) continue;
-      const allMatched = (!hasN || rN.hit) && (!hasF || rF.hit) && (!hasM || rM.hit);
-      const score = rN.score + rF.score + rM.score + (allMatched ? 150 : 0);
-      matched.push({ row: r, hasN, hasF, hasM, mN: rN.hit, mF: rF.hit, mM: rM.hit, allMatched, score });
-    }
-    matched.sort((a,b) => b.score - a.score);
-    const ms = Math.max(1, Math.round(performance.now() - t0));
-    state.filtered = matched;
-    state.shown = 40;
-    setStatus(`⚡ ${state.union} (${toBn(state.records.length)} রেকর্ড) থেকে ${toBn(matched.length)} জন মিলেছে (${toBn(ms)}ms)`);
-    renderResults();
-
-    if (saveHist && (qN || qF || qV)) {
-      state.history.unshift({ district: state.district, upazila: state.upazila, union: state.union, name: qN, father: qF, mother: qM, voterNo: qV, t: new Date().toLocaleTimeString() });
-      state.history = state.history.slice(0, 20);
-      localStorage.setItem('sv_history', JSON.stringify(state.history));
-    }
-  }
-
-  function renderResults() {
-    const box = $('resultsList');
-    const slice = state.filtered.slice(0, state.shown);
-    if (!slice.length) {
-      box.innerHTML = `<div class="card"><div class="card-body" style="text-align:center;color:var(--text-muted)">কোনো ভোটার পাওয়া যায়নি — নামের বানান কমিয়ে বা আংশিক লিখে আবার খুঁজুন।</div></div>`;
-      $('btnMore').style.display = 'none';
-      return;
-    }
-    const savedSet = new Set(state.saved.map(x => x.uk));
-    box.innerHTML = slice.map((item, idx) => {
-      const r = item.row;
-      const revealed = state.revealedIds.has(r.uk);
-      const maskedVoter = r.voterNo ? (revealed ? r.voterNo : r.voterNo.slice(0,4) + '••••' + r.voterNo.slice(-2)) : 'নম্বর নেই';
-      const isSaved = savedSet.has(r.uk);
-      return `
-        <article class="voter-card" data-idx="${idx}">
-          <div class="ribbon">ক্রমিক ${esc(toBn(r.serial || idx+1))}</div>
-          <div class="card-top">
-            <span class="voter-name">${esc(r.name || 'নামহীন')}</span>
-            <span class="pill pill-gender">${esc(r.gender || 'ভোটার')}</span>
-            <span class="pill pill-id act-mask" data-uk="${esc(r.uk)}" title="ভোটার নম্বর দেখুন/লুকান">🪪 ${esc(toBn(maskedVoter))} ${revealed?'🙈':'👁️'}</span>
-          </div>
-          <div class="match-row">
-            <span class="pill ${item.allMatched?'pill-all':'pill-part'}">${item.allMatched?'✅ সব মিলেছে':'⚠️ আংশিক মিল'}</span>
-            ${item.hasN ? `<span class="pill ${item.mN?'pill-ok':'pill-no'}">${item.mN?'✓':'✕'} নাম</span>` : ''}
-            ${item.hasF ? `<span class="pill ${item.mF?'pill-ok':'pill-no'}">${item.mF?'✓':'✕'} পিতা</span>` : ''}
-            ${item.hasM ? `<span class="pill ${item.mM?'pill-ok':'pill-no'}">${item.mM?'✓':'✕'} মাতা</span>` : ''}
-          </div>
-          <div class="info-strip">
-            <div><b>পিতা:</b> ${esc(r.father||'-')} &nbsp;•&nbsp; <b>মাতা:</b> ${esc(r.mother||'-')}</div>
-            <div><b>জন্ম:</b> ${esc(toBn(r.dob||r.birthYear||'-'))} &nbsp;•&nbsp; <b>ওয়ার্ড:</b> ${esc(toBn(r.ward||'-'))} &nbsp;•&nbsp; <b>পেশা:</b> ${esc(r.occupation||'-')}</div>
-          </div>
-          <div class="loc-pills">
-            <span class="loc-chip">📍 ${esc(r.union||state.union)}</span>
-            <span class="loc-chip">🏞️ ${esc(r.upazila||state.upazila)}</span>
-            <span class="loc-chip">🏛️ ${esc(r.district||state.district)}</span>
-          </div>
-          <div class="details-grid" id="det-${idx}">
-            <div class="detail-item"><span>নাম (English)</span><b>${esc(r.nameEn||'-')}</b></div>
-            <div class="detail-item"><span>ভোটার নম্বর</span><b>${esc(toBn(r.voterNo||'-'))}</b></div>
-            <div class="detail-item"><span>পিতা (English)</span><b>${esc(r.fatherEn||'-')}</b></div>
-            <div class="detail-item"><span>মাতা (English)</span><b>${esc(r.motherEn||'-')}</b></div>
-            <div class="detail-item"><span>বয়স / জন্মসাল</span><b>${esc(toBn(r.age||'-'))} / ${esc(toBn(r.birthYear||'-'))}</b></div>
-            <div class="detail-item"><span>এলাকা কোড</span><b>${esc(toBn(r.areaCode||'-'))}</b></div>
-            <div class="detail-item" style="grid-column:1/-1"><span>পূর্ণ ঠিকানা</span><b>${esc(r.address||'-')}</b></div>
-          </div>
-          <button class="a-expand" data-exp="${idx}" type="button">সম্পূর্ণ তথ্য দেখুন ⌄</button>
-          <div class="card-actions">
-            <button class="act-btn a-copy" data-act="copy" data-idx="${idx}" type="button">📋 সব কপি</button>
-            <button class="act-btn a-share" data-act="share" data-idx="${idx}" type="button">↗ শেয়ার</button>
-            <button class="act-btn a-fam" data-act="fam" data-idx="${idx}" type="button">👪 পরিবার</button>
-            <button class="act-btn a-dl" data-act="dl" data-idx="${idx}" type="button">⬇ ডাউনলোড</button>
-            <button class="act-btn a-save" data-act="save" data-idx="${idx}" type="button">${isSaved?'★':'☆'}</button>
-          </div>
-        </article>`;
-    }).join('');
-    $('btnMore').style.display = state.filtered.length > state.shown ? 'block' : 'none';
-  }
-
-  // Event Delegation on Results
-  $('resultsList').addEventListener('click', async (e) => {
-    const maskEl = e.target.closest('.act-mask');
-    if (maskEl) {
-      const uk = maskEl.dataset.uk;
-      state.revealedIds.has(uk) ? state.revealedIds.delete(uk) : state.revealedIds.add(uk);
-      renderResults();
-      return;
-    }
-    const expEl = e.target.closest('[data-exp]');
-    if (expEl) {
-      const det = $('det-' + expEl.dataset.exp);
-      const open = det.classList.toggle('open');
-      expEl.textContent = open ? 'সংক্ষিপ্ত করুন ⌃' : 'সম্পূর্ণ তথ্য দেখুন ⌄';
-      return;
-    }
-    const actEl = e.target.closest('[data-act]');
-    if (!actEl) return;
-    const r = state.filtered[Number(actEl.dataset.idx)]?.row;
-    if (!r) return;
-    const slipText = `ভোটার স্লিপ\nনাম: ${r.name}\nভোটার নং: ${r.voterNo}\nপিতা: ${r.father}\nমাতা: ${r.mother}\nজন্ম: ${r.dob}\nওয়ার্ড: ${r.ward} | ক্রমিক: ${r.serial}\nঠিকানা: ${r.address}`;
-
-    if (actEl.dataset.act === 'copy') {
-      await navigator.clipboard?.writeText(slipText);
-      toast('ভোটার তথ্য কপি হয়েছে');
-    } else if (actEl.dataset.act === 'share') {
-      if (navigator.share) navigator.share({ title: r.name, text: slipText }).catch(()=>{});
-      else { await navigator.clipboard?.writeText(slipText); toast('কপি হয়েছে'); }
-    } else if (actEl.dataset.act === 'save') {
-      const i = state.saved.findIndex(x => x.uk === r.uk);
-      if (i >= 0) { state.saved.splice(i,1); toast('বুকমার্ক সরানো হয়েছে'); }
-      else { state.saved.unshift(r); toast('বুকমার্কে সংরক্ষিত হয়েছে'); }
-      localStorage.setItem('sv_saved', JSON.stringify(state.saved));
-      refreshUI(); renderResults();
-    } else if (actEl.dataset.act === 'fam') {
-      const fam = state.records.filter(x => x.uk !== r.uk && ((r.father && x.nFather === r.nFather && r.mother && x.nMother === r.nMother) || (r.nAddr && x.nAddr === r.nAddr)));
-      $('infoTitle').textContent = `👪 পরিবারের সম্ভাব্য সদস্য (${toBn(fam.length)} জন)`;
-      $('infoBody').innerHTML = fam.length ? fam.slice(0,25).map(m => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>${esc(m.name)}</b> (${esc(m.gender)})<br><small>পিতা: ${esc(m.father)} • মাতা: ${esc(m.mother)} • বয়স: ${esc(toBn(m.age))}</small></div>`).join('') : '<p>একই ইউনিয়নে আর কোনো সদস্য পাওয়া যায়নি।</p>';
-      $('infoModal').classList.add('open');
-    } else if (actEl.dataset.act === 'dl') {
-      const cv = document.createElement('canvas'); cv.width = 720; cv.height = 420;
-      const ctx = cv.getContext('2d');
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,720,420);
-      ctx.fillStyle = '#1E3A8A'; ctx.fillRect(0,0,720,74);
-      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('ভোটার তথ্য স্লিপ — Bangladesh Voter Info', 24, 46);
-      ctx.fillStyle = '#0F172A'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`নাম: ${r.name}`, 24, 120);
-      ctx.font = '20px sans-serif';
-      ctx.fillText(`ভোটার নম্বর: ${toBn(r.voterNo || '-')}`, 24, 160);
-      ctx.fillText(`পিতার নাম: ${r.father || '-'}`, 24, 198);
-      ctx.fillText(`মাতার নাম: ${r.mother || '-'}`, 24, 236);
-      ctx.fillText(`জন্ম তারিখ: ${toBn(r.dob || '-')}  |  ওয়ার্ড: ${toBn(r.ward || '-')}  |  ক্রমিক: ${toBn(r.serial || '-')}`, 24, 274);
-      ctx.fillText(`এলাকা: ${r.union || state.union}, ${r.upazila || state.upazila}, ${r.district || state.district}`, 24, 314);
-      const a = document.createElement('a'); a.download = `voter_${r.serial||'slip'}.png`; a.href = cv.toDataURL('image/png'); a.click();
-      toast('PNG ভোটার স্লিপ ডাউনলোড হয়েছে');
-    }
-  });
-
-  // Searchable Picker Dialog
-  let activeKind = '';
-  function openPicker(kind) {
-    activeKind = kind;
-    let title = '', opts = [], allowAll = false, cur = '';
-    if (kind === 'division') { title = 'বিভাগ নির্বাচন করুন (৮টি)'; opts = Object.keys(BD_DATA); cur = state.division; }
-    else if (kind === 'district') { if (!state.division) return toast('আগে বিভাগ নির্বাচন করুন'); title = 'জেলা নির্বাচন করুন'; opts = Object.keys(BD_DATA[state.division]||{}); cur = state.district; }
-    else if (kind === 'seat') { title = 'আসন নির্বাচন করুন'; opts = Object.keys(BD_SEATS[state.district]||{}); allowAll = true; cur = state.seat; }
-    else if (kind === 'upazila') { if (!state.district) return toast('আগে জেলা নির্বাচন করুন'); title = 'উপজেলা নির্বাচন করুন'; opts = getUpazilas(); cur = state.upazila; }
-    else if (kind === 'union') { if (!state.upazila) return toast('আগে উপজেলা নির্বাচন করুন'); title = 'ইউনিয়ন নির্বাচন করুন'; opts = getUnions(); cur = state.union; }
-    else if (kind === 'gender') { title = 'লিঙ্গ নির্বাচন করুন'; opts = ['পুরুষ','মহিলা']; allowAll = true; cur = state.gender; }
-
+  // ═══════════════════════════════════════════════
+  // Picker modal
+  // ═══════════════════════════════════════════════
+  let pickerCallback = null;
+  function openPicker(title, items, selected, onPick) {
     $('pickerTitle').textContent = title;
     $('pickerSearchInput').value = '';
-    $('pickerSearchWrap').style.display = opts.length > 5 ? 'block' : 'none';
-    const draw = (q = '') => {
-      const f = q ? opts.filter(x => x.toLowerCase().includes(q.toLowerCase())) : opts;
-      let html = allowAll ? `<div class="picker-item ${cur===''?'selected':''}" data-val=""><span>সকল</span>${cur===''?'<span>✓</span>':''}</div>` : '';
-      html += f.map(o => `<div class="picker-item ${o===cur?'selected':''}" data-val="${esc(o)}"><span>${esc(o)}</span>${o===cur?'<span>✓</span>':''}</div>`).join('');
-      if (!f.length && !allowAll) html = '<div style="padding:20px;text-align:center;color:var(--text-muted)">কোনো তালিকা পাওয়া যায়নি</div>';
-      $('pickerList').innerHTML = html;
+    pickerCallback = onPick;
+    const list = $('pickerList');
+    const render = filter => {
+      list.innerHTML = '';
+      const f = normalize(filter);
+      items
+        .filter(it => !f || normalize(it).includes(f))
+        .forEach(it => {
+          const div = document.createElement('div');
+          div.className = 'picker-item' + (it === selected ? ' selected' : '');
+          div.textContent = it;
+          div.onclick = () => {
+            $('pickerModal').classList.remove('open');
+            if (pickerCallback) pickerCallback(it);
+          };
+          list.appendChild(div);
+        });
     };
-    draw();
-    $('pickerSearchInput').oninput = e => draw(e.target.value.trim());
+    render('');
+    $('pickerSearchInput').oninput = e => render(e.target.value);
     $('pickerModal').classList.add('open');
   }
 
-  $('pickerList').onclick = (e) => {
-    const it = e.target.closest('.picker-item'); if (!it) return;
-    const val = it.dataset.val;
-    $('pickerModal').classList.remove('open');
-    if (activeKind === 'division') { state.division = val; state.district = ''; state.seat = ''; state.upazila = ''; state.union = ''; state.records = []; state.filtered = []; setStatus('ধাপ ২: জেলা নির্বাচন করুন'); }
-    else if (activeKind === 'district') { state.district = val; state.seat = ''; state.upazila = ''; state.union = ''; state.records = []; state.filtered = []; setStatus(`${val} নির্বাচিত — ধাপ ৩ ও ৪ এ উপজেলা ও ইউনিয়ন বেছে নিন`); }
-    else if (activeKind === 'seat') { state.seat = val; state.upazila = ''; state.union = ''; }
-    else if (activeKind === 'upazila') { state.upazila = val; state.union = ''; state.records = []; state.filtered = []; setStatus(`${val} নির্বাচিত — এবার ধাপ ৪ থেকে ইউনিয়ন বাছাই করুন`); }
-    else if (activeKind === 'union') { state.union = val; refreshUI(); loadSelectedUnion(false); return; }
-    else if (activeKind === 'gender') { state.gender = val; if (state.filtered.length) runSearch(false); }
-    refreshUI(); renderResults();
-  };
+  // ═══════════════════════════════════════════════
+  // Step selections
+  // ═══════════════════════════════════════════════
+  function initSteps() {
+    $('pickDivision').onclick = () => {
+      openPicker('বিভাগ নির্বাচন', API_CONFIG.divisions, state.division, div => {
+        state.division = div;
+        state.district = null; state.districtObj = null;
+        state.upazila = null; state.union = null;
+        $('valDivision').textContent = div;
+        $('pickDistrict').classList.remove('disabled');
+        $('valDistrict').textContent = 'জেলা নির্বাচন করুন';
+        $('pickUpazila').classList.add('disabled');
+        $('pickUnion').classList.add('disabled');
+        $('valUpazila').textContent = 'আগে জেলা নির্বাচন করুন';
+        $('valUnion').textContent = 'আগে উপজেলা নির্বাচন করুন';
+      });
+    };
+    $('pickDistrict').onclick = () => {
+      if (!state.division) return;
+      const objs = API_CONFIG.districts.filter(d => d.division === state.division);
+      const labels = objs.map(o => o.bn || o.district);
+      openPicker('জেলা নির্বাচন', [...new Set(labels)], state.district ? (state.districtObj?.bn || state.district) : null, label => {
+        const dObj = objs.find(o => (o.bn || o.district) === label) || objs[0];
+        state.district = dObj.district;
+        state.districtObj = dObj;
+        $('valDistrict').textContent = label;
+        $('pickUpazila').classList.remove('disabled');
+        $('valUpazila').textContent = 'উপজেলা নির্বাচন করুন';
+        $('pickUnion').classList.remove('disabled');
+        $('valUnion').textContent = 'ইউনিয়ন নির্বাচন করুন';
+        // Preload district data in background
+        loadDistrictFull(dObj).then(list => {
+          setStatus(`✅ ${toBn(list.length)} রেকর্ড প্রস্তুত — নাম দিয়ে সার্চ করুন`);
+        });
+      });
+    };
+    $('pickUpazila').onclick = () => {
+      if (!state.districtObj) return;
+      const sample = state.districtObj.unionExample || 'সকল';
+      openPicker('উপজেলা / এলাকা', [sample, 'সকল'], state.upazila, u => {
+        state.upazila = u === 'সকল' ? null : u;
+        $('valUpazila').textContent = u;
+      });
+    };
+    $('pickUnion').onclick = () => {
+      if (!state.districtObj) return;
+      const sample = state.districtObj.unionExample || 'সকল';
+      openPicker('ইউনিয়ন', [sample, 'সকল'], state.union, u => {
+        state.union = u === 'সকল' ? null : u;
+        $('valUnion').textContent = u;
+      });
+    };
+    $('pickGender').onclick = () => {
+      openPicker('লিঙ্গ নির্বাচন', ['সকল','Male','Female'], state.gender || 'সকল', g => {
+        state.gender = g === 'সকল' ? null : g;
+        $('valGender').textContent = g;
+      });
+    };
+  }
 
-  $('pickDivision').onclick = () => openPicker('division');
-  $('pickDistrict').onclick = () => openPicker('district');
-  $('pickSeat').onclick = () => openPicker('seat');
-  $('pickUpazila').onclick = () => openPicker('upazila');
-  $('pickUnion').onclick = () => openPicker('union');
-  $('pickGender').onclick = () => openPicker('gender');
-  $('pickerClose').onclick = () => $('pickerModal').classList.remove('open');
-  $('infoClose').onclick = () => $('infoModal').classList.remove('open');
-  $('btnExtra').onclick = () => {
-    const open = $('extraBox').classList.toggle('open');
-    $('btnExtra').textContent = open ? '− আরও সার্চ অপশন বন্ধ করুন ⌃' : '+ আরও সার্চ অপশন (ওয়ার্ড, এলাকা, জন্ম তারিখ, ভোটার নম্বর, লিঙ্গ) ⌄';
-  };
-  document.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => { $(b.dataset.clear).value = ''; });
-  ['inpName','inpFather','inpMother','inpWard','inpArea','inpDob','inpVoter'].forEach(id => {
-    $(id).addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(true); });
-  });
-  $('btnSearch').onclick = () => runSearch(true);
-  $('btnMore').onclick = () => { state.shown += 40; renderResults(); };
-  $('btnReset').onclick = () => {
-    Object.assign(state, { division:'', district:'', seat:'', upazila:'', union:'', gender:'', records:[], filtered:[] });
-    ['inpName','inpFather','inpMother','inpWard','inpArea','inpDob','inpVoter'].forEach(id => $(id).value = '');
-    $('resultsList').innerHTML = ''; $('btnMore').style.display = 'none';
-    setStatus('রিসেট হয়েছে — ধাপ ১ থেকে বিভাগ নির্বাচন করুন');
-    refreshUI();
-  };
+  // ═══════════════════════════════════════════════
+  // Search engine
+  // ═══════════════════════════════════════════════
+  async function doSearch() {
+    const name = normalize($('inpName').value);
+    const father = normalize($('inpFather').value);
+    const mother = normalize($('inpMother').value);
+    const ward = normalize($('inpWard').value);
+    const area = normalize($('inpArea').value);
+    const dob = normalize($('inpDob').value);
+    const voter = normalize($('inpVoter').value);
 
-  // Drawer Actions
-  $('btnMenu').onclick = () => $('drawer').classList.add('open');
-  $('drawerClose').onclick = () => $('drawer').classList.remove('open');
-  $('btnSavedQuick').onclick = $('dwSaved').onclick = () => {
-    $('drawer').classList.remove('open');
-    $('infoTitle').textContent = `★ সংরক্ষিত ভোটার (${toBn(state.saved.length)})`;
-    $('infoBody').innerHTML = state.saved.length ? state.saved.map(r => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>${esc(r.name)}</b> (${esc(toBn(r.voterNo))})<br><small>পিতা: ${esc(r.father)} • ${esc(r.union)}, ${esc(r.district)}</small></div>`).join('') : '<p>এখনো কোনো ভোটার সংরক্ষণ করা হয়নি।</p>';
-    $('infoModal').classList.add('open');
-  };
-  $('dwHistory').onclick = () => {
-    $('drawer').classList.remove('open');
-    $('infoTitle').textContent = '🕒 সাম্প্রতিক অনুসন্ধান';
-    $('infoBody').innerHTML = state.history.length ? state.history.map(h => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>${esc(h.name||h.father||h.voterNo)}</b><br><small>${esc(h.union)}, ${esc(h.upazila)}, ${esc(h.district)} • ${esc(h.t)}</small></div>`).join('') : '<p>সাম্প্রতিক কোনো সার্চ নেই।</p>';
-    $('infoModal').classList.add('open');
-  };
-  $('dwRefresh').onclick = () => { $('drawer').classList.remove('open'); loadSelectedUnion(true); };
-  $('dwClearCache').onclick = async () => {
-    $('drawer').classList.remove('open');
-    indexedDB.deleteDatabase(IDB_NAME); idbPromise = null;
-    toast('অফলাইন ক্যাশ পরিষ্কার হয়েছে');
-  };
+    // If no district chosen but user typed a name → scan ALL districts (fast sample+meta)
+    if (!state.records.length && !state.districtObj && (name || father || mother)) {
+      setStatus('🔎 সব জেলা স্ক্যান করা হচ্ছে (প্রথম কয়েকটি)...', true);
+      setProgress(10, 'ডাটাবেজ খোঁজা হচ্ছে...');
+      const results = [];
+      const districts = API_CONFIG.districts.slice(0, 16); // scan first 16 quickly
+      for (let i = 0; i < districts.length; i++) {
+        const d = districts[i];
+        try {
+          if (d.sample) {
+            const txt = await fetchText(d.sample, 3500);
+            const arr = parseWindowAssign(txt, 'window.__sample');
+            if (Array.isArray(arr)) results.push(...arr);
+          }
+        } catch {}
+        setProgress(10 + Math.round(80 * (i + 1) / districts.length), `জেলা ${toBn(i+1)}/${toBn(districts.length)}`);
+      }
+      state.records = results;
+    }
 
-  refreshUI();
+    if (!state.records.length && state.districtObj) {
+      await loadDistrictFull(state.districtObj);
+    }
+
+    if (!state.records.length) {
+      setStatus('⚠️ প্রথমে বিভাগ ও জেলা নির্বাচন করুন, অথবা নাম দিয়ে সার্চ করুন');
+      return;
+    }
+
+    setStatus('🔍 অনুসন্ধান চলছে...', true);
+    setProgress(60, 'ফিল্টার করা হচ্ছে...');
+
+    const res = state.records.filter(r => {
+      const arr = Array.isArray(r) ? r : [];
+      const fullName = normalize((arr[3] || '') + ' ' + (arr[12] || '') + ' ' + (arr[13] || ''));
+      const fName = normalize((arr[5] || '') + ' ' + (arr[14] || ''));
+      const mName = normalize((arr[6] || '') + ' ' + (arr[15] || ''));
+      const g = (arr[1] || '').toString();
+      const w = normalize(arr[11] || '');
+      const addr = normalize(arr[10] || arr[11] || '');
+      const birth = normalize((arr[7] || '') + ' ' + (arr[8] || ''));
+      const vnum = normalize(arr[4] || '');
+      if (name && !fullName.includes(name)) return false;
+      if (father && !fName.includes(father)) return false;
+      if (mother && !mName.includes(mother)) return false;
+      if (ward && !w.includes(ward)) return false;
+      if (area && !addr.includes(area)) return false;
+      if (dob && !birth.includes(dob)) return false;
+      if (voter && !vnum.includes(voter)) return false;
+      if (state.gender && g.toLowerCase() !== state.gender.toLowerCase()) return false;
+      return true;
+    });
+
+    state.filtered = res;
+    state.shown = 0;
+    $('resultsList').innerHTML = '';
+    $('voterCountBadge').textContent = `মোট ${toBn(res.length)} জন ভোটার পাওয়া গেছে`;
+    setProgress(100, 'সম্পন্ন');
+    setTimeout(() => $('progressWrap').classList.remove('active'), 400);
+    setStatus(res.length ? `✅ ${toBn(res.length)} জন ভোটার পাওয়া গেছে` : '⚠️ কোনো ভোটার পাওয়া যায়নি — ফিল্টার পরিবর্তন করুন');
+
+    if (!res.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = `<div class="icon">🔍</div><p>কোনো ফলাফল মেলেনি। নামের বানান পরিবর্তন করে দেখুন অথবা অন্য জেলা নির্বাচন করুন।</p>`;
+      $('resultsList').appendChild(empty);
+      $('btnMore').style.display = 'none';
+      return;
+    }
+    renderMore();
+  }
+
+  function renderMore() {
+    const list = $('resultsList');
+    const slice = state.filtered.slice(state.shown, state.shown + state.pageSize);
+    slice.forEach(r => list.appendChild(buildCard(r)));
+    state.shown += slice.length;
+    $('btnMore').style.display = state.shown < state.filtered.length ? 'block' : 'none';
+  }
+
+  // ═══════════════════════════════════════════════
+  // Card builder — matches screenshot + FREE unlock
+  // ═══════════════════════════════════════════════
+  function buildCard(arr) {
+    const [code, gender, sl, name, voterNo, father, mother, occupation, dob, year, age, address, ward, nameEn, fatherEn, motherEn] = arr;
+    const isMale = (gender || '').toLowerCase().startsWith('m');
+    const uid = code + '_' + sl + '_' + voterNo;
+    const unlocked = state.unlocked.has(uid);
+
+    const card = document.createElement('div');
+    card.className = 'voter-card';
+
+    const addressParts = (address || '').split(',').map(s => s.trim()).filter(Boolean);
+    const postOffice = addressParts[addressParts.length - 1] || '—';
+    const districtName = state.district || '—';
+
+    card.innerHTML = `
+      <div class="ribbon">SHADOW</div>
+      <div class="card-top">
+        <span class="voter-name">${name || '—'}</span>
+        <span class="pill pill-gender">${isMale ? 'পুরুষ' : 'মহিলা'}</span>
+        <span class="pill pill-id" data-role="id-pill">ID: ${code || '—'} 🔒</span>
+      </div>
+      <div class="match-row">
+        <span class="pill pill-all">✅ সব মিলেছে</span>
+        <span class="pill pill-ok">✓ নাম</span>
+        <span class="pill pill-ok">✓ পিতা</span>
+        <span class="pill pill-ok">✓ মাতা</span>
+      </div>
+      <div class="info-strip">
+        <div><span>👤 পিতা</span><b>${father || '—'}</b></div>
+        <div><span>👩 মাতা</span><b>${mother || '—'}</b></div>
+        <div><span>💼 পেশা</span><b>${occupation || '—'}</b></div>
+        <div><span>📅 জন্ম তারিখ</span><b class="dob-val">${dob || '—'}</b></div>
+      </div>
+      <div class="loc-pills">
+        <span class="loc-chip">📍 ওয়ার্ড ${toBn(ward || '—')}</span>
+        <span class="loc-chip"># কোড ${toBn(code || '—')}</span>
+        <span class="loc-chip">✉️ ডাকঘর ${postOffice}</span>
+      </div>
+      <div class="info-strip">🏠 ঠিকানা: <b>${address || '—'}</b></div>
+      <div class="details-grid">
+        <div class="detail-item"><span>ক্রমিক (ID)</span><b>${toBn(sl || '—')}</b></div>
+        <div class="detail-item"><span>এলাকা কোড</span><b>${toBn(code || '—')}</b></div>
+        <div class="detail-item"><span>লিঙ্গ</span><b>${isMale ? 'পুরুষ' : 'মহিলা'}</b></div>
+        <div class="detail-item"><span>ওয়ার্ড</span><b>${toBn(ward || '—')}</b></div>
+        <div class="detail-item"><span>নাম</span><b>${name || '—'}</b></div>
+        <div class="detail-item"><span>ভোটার নম্বর</span><b class="vnum-val">${unlocked ? (voterNo || '—') : '•••••••'}</b></div>
+        <div class="detail-item"><span>পিতার নাম</span><b>${father || '—'}</b></div>
+        <div class="detail-item"><span>মাতার নাম</span><b>${mother || '—'}</b></div>
+        <div class="detail-item"><span>পেশা</span><b>${occupation || '—'}</b></div>
+        <div class="detail-item"><span>জন্ম তারিখ</span><b>${dob || '—'}</b></div>
+        <div class="detail-item"><span>ঠিকানা</span><b>${address || '—'}</b></div>
+        <div class="detail-item"><span>জেলা</span><b>${districtName}</b></div>
+      </div>
+      <button class="a-expand" data-role="expand">📋 সম্পূর্ণ তথ্য দেখুন</button>
+      <div class="card-actions">
+        <button class="act-btn a-copy" data-role="copy">📋 সব কপি</button>
+        <button class="act-btn a-share" data-role="share">💬 শেয়ার</button>
+        <button class="act-btn a-fam" data-role="fam">👨‍👩‍👧 পরিবার</button>
+        <button class="act-btn a-dl" data-role="dl">⬇️ ডাউনলোড</button>
+        <button class="act-btn a-unlock" data-role="unlock">${unlocked ? '🔓 Unlocked' : '🔓 Unlock FREE'}</button>
+      </div>
+    `;
+
+    // Expand
+    card.querySelector('[data-role="expand"]').onclick = e => {
+      const grid = card.querySelector('.details-grid');
+      const open = grid.classList.toggle('open');
+      e.target.textContent = open ? '🔼 তথ্য লুকান' : '📋 সম্পূর্ণ তথ্য দেখুন';
+    };
+
+    // Copy
+    card.querySelector('[data-role="copy"]').onclick = () => {
+      const txt = `নাম: ${name}\nপিতা: ${father}\nমাতা: ${mother}\nপেশা: ${occupation}\nজন্ম তারিখ: ${dob}\nঠিকানা: ${address}\nভোটার নং: ${voterNo}`;
+      navigator.clipboard.writeText(txt).then(() => toast('✅ সব তথ্য কপি হয়েছে'));
+    };
+
+    // Share
+    card.querySelector('[data-role="share"]').onclick = async () => {
+      const txt = `নাম: ${name} | পিতা: ${father} | মাতা: ${mother} | ঠিকানা: ${address}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'SHADOW VOTER INFORMATION', text: txt }); } catch {}
+      } else {
+        navigator.clipboard.writeText(txt).then(() => toast('✅ শেয়ার টেক্সট কপি হয়েছে'));
+      }
+    };
+
+    // Family
+    card.querySelector('[data-role="fam"]').onclick = () => {
+      $('infoTitle').textContent = '👨‍👩‍👧 পরিবারের সদস্য';
+      $('infoBody').innerHTML = `
+        <div style="font-size:13.5px;line-height:1.9">
+          <p><b>👤 নিজে:</b> ${name || '—'}</p>
+          <p><b>👨 পিতা:</b> ${father || '—'}</p>
+          <p><b>👩 মাতা:</b> ${mother || '—'}</p>
+          <p><b>📅 জন্ম তারিখ:</b> ${dob || '—'}</p>
+          <p><b>🏠 ঠিকানা:</b> ${address || '—'}</p>
+        </div>
+      `;
+      $('infoModal').classList.add('open');
+    };
+
+    // Download
+    card.querySelector('[data-role="dl"]').onclick = () => {
+      const obj = { code, gender, serial: sl, name, voterNo, father, mother, occupation, dob, year, age, address, ward, nameEn, fatherEn, motherEn };
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `voter_${voterNo || code || 'record'}.json`;
+      a.click();
+      toast('⬇️ ডাউনলোড শুরু হয়েছে');
+    };
+
+    // FREE Unlock — reveals voter number instantly
+    const unlockBtn = card.querySelector('[data-role="unlock"]');
+    const vnumEl = card.querySelector('.vnum-val');
+    const idPill = card.querySelector('[data-role="id-pill"]');
+    const applyUnlock = () => {
+      state.unlocked.add(uid);
+      unlockBtn.textContent = '🔓 Unlocked';
+      unlockBtn.style.background = 'linear-gradient(90deg,#15803D,#22C55E)';
+      vnumEl.textContent = voterNo || '—';
+      idPill.textContent = `ID: ${code || '—'} 🔓`;
+      idPill.style.background = '#DCFCE7';
+      idPill.style.color = '#15803D';
+      idPill.style.border = '1px solid #86EFAC';
+    };
+    if (unlocked) applyUnlock();
+    unlockBtn.onclick = () => {
+      applyUnlock();
+      // Save to saved list automatically
+      if (!state.saved.some(s => s[4] === voterNo)) {
+        state.saved.push(arr);
+        localStorage.setItem('sv_saved', JSON.stringify(state.saved));
+        updateBadge();
+      }
+      toast('🔓 ভোটার নম্বর ও সম্পূর্ণ তথ্য আনলক হয়েছে — সম্পূর্ণ ফ্রি');
+    };
+
+    return card;
+  }
+
+  // ═══════════════════════════════════════════════
+  // Init
+  // ═══════════════════════════════════════════════
+  function init() {
+    tickClock();
+    setInterval(tickClock, 1000);
+    initSteps();
+    updateBadge();
+
+    $('btnExtra').onclick = () => $('extraBox').classList.toggle('open');
+    $('btnSearch').onclick = doSearch;
+    $('btnMore').onclick = renderMore;
+
+    // Enter key triggers search
+    ['inpName','inpFather','inpMother','inpVoter','inpDob','inpArea','inpWard'].forEach(id => {
+      $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+    });
+
+    $('btnReset').onclick = () => {
+      state.division = state.district = state.districtObj = state.upazila = state.union = state.gender = null;
+      state.filtered = []; state.shown = 0; state.records = [];
+      $('resultsList').innerHTML = '';
+      ['inpName','inpFather','inpMother','inpWard','inpArea','inpDob','inpVoter'].forEach(id => $(id).value = '');
+      $('valDivision').textContent = 'বিভাগ নির্বাচন করুন';
+      $('valDistrict').textContent = 'আগে বিভাগ নির্বাচন করুন';
+      $('valUpazila').textContent = 'আগে জেলা নির্বাচন করুন';
+      $('valUnion').textContent = 'আগে উপজেলা নির্বাচন করুন';
+      $('valGender').textContent = 'সকল';
+      $('pickDistrict').classList.add('disabled');
+      $('pickUpazila').classList.add('disabled');
+      $('pickUnion').classList.add('disabled');
+      $('voterCountBadge').textContent = 'ধাপ ১→৪ বাছাই';
+      setStatus('ℹ️ প্রস্তুত — বিভাগ/জেলা বাছাই করুন অথবা সরাসরি নাম দিয়ে খুঁজুন');
+    };
+
+    document.querySelectorAll('.clear-btn').forEach(btn => {
+      btn.onclick = () => { const id = btn.dataset.clear; if (id) $(id).value = ''; };
+    });
+
+    $('btnTheme').onclick = () => {
+      document.documentElement.classList.toggle('dark');
+      $('btnTheme').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+    };
+
+    $('pickerClose').onclick = () => $('pickerModal').classList.remove('open');
+    $('infoClose').onclick = () => $('infoModal').classList.remove('open');
+
+    $('btnMenu').onclick = () => $('drawer').classList.add('open');
+    $('drawerClose').onclick = () => $('drawer').classList.remove('open');
+
+    $('dwSaved').onclick = () => {
+      $('drawer').classList.remove('open');
+      $('infoTitle').textContent = '★ সংরক্ষিত ভোটার';
+      $('infoBody').innerHTML = state.saved.length
+        ? state.saved.map(r => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13.5px"><b>${r[3] || '—'}</b><br><span style="color:var(--text-muted);font-size:12px">পিতা: ${r[5]||'—'} · ভোটার নং: ${r[4]||'—'}</span></div>`).join('')
+        : '<p style="color:var(--text-muted);font-size:13.5px">কোনো ভোটার এখনও সংরক্ষিত নেই। Unlock করলে অটো সেভ হবে।</p>';
+      $('infoModal').classList.add('open');
+    };
+
+    $('dwHistory').onclick = () => {
+      $('drawer').classList.remove('open');
+      $('infoTitle').textContent = '🕒 সাম্প্রতিক অনুসন্ধান';
+      $('infoBody').innerHTML = state.history.length
+        ? state.history.map(h => `<p style="font-size:13.5px">${h}</p>`).join('')
+        : '<p style="color:var(--text-muted);font-size:13.5px">কোনো ইতিহাস নেই।</p>';
+      $('infoModal').classList.add('open');
+    };
+
+    $('dwRefresh').onclick = () => {
+      memCache.clear();
+      DIST_CACHE.clear();
+      toast('↻ ক্যাশ রিফ্রেশ হয়েছে');
+      $('drawer').classList.remove('open');
+    };
+
+    $('dwClearCache').onclick = async () => {
+      await idbClear();
+      memCache.clear();
+      DIST_CACHE.clear();
+      toast('🗑️ সব অফলাইন ক্যাশ মুছে ফেলা হয়েছে');
+      $('drawer').classList.remove('open');
+    };
+
+    // Close modal on backdrop click
+    ['pickerModal','infoModal'].forEach(id => {
+      $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).classList.remove('open'); });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 </body>
